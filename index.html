@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>淬火 · 机械生错题本</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%234A6E96'/%3E%3Cpath d='M16 8c4 6 6.5 9.3 6.5 13a6.5 6.5 0 1 1-13 0c0-3.7 2.5-7 6.5-13z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* ========== 基础 ========== */
+:root{
+  --bg:#F5F6F8;
+  --surface:#FFFFFF;
+  --border:#E3E7EB;
+  --border-strong:#CBD3DA;
+  --text-1:#2B333D;
+  --text-2:#68727E;
+  --text-3:#9AA4AE;
+  --blue:#4A6E96;          /* 实验室蓝（低饱和主色） */
+  --blue-deep:#3B5B80;
+  --blue-bg:#EDF2F7;
+  --blue-border:#D3DEE9;
+  --accent:#0E63D8;        /* 唯一高饱和：只给主按钮 */
+  --accent-hover:#0B54BA;
+  --danger:#A04B44;
+  --danger-hover:#8F403A;
+  --danger-bg:#F7EDEB;
+  --danger-border:#E5CBC8;
+  --radius:10px;
+  --radius-s:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  background:var(--bg);
+  color:var(--text-1);
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:14px;
+  line-height:1.65;
+}
+button{font:inherit;}
+input,textarea,select{font:inherit;color:var(--text-1);}
+
+.wrap{max-width:840px;margin:0 auto;padding:40px 24px 64px;}
+
+/* ========== 顶栏 ========== */
+.topbar{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding-bottom:22px;border-bottom:1px solid var(--border);margin-bottom:24px;
+}
+h1{font-size:22px;font-weight:600;letter-spacing:.03em;}
+h1 .hl{color:var(--blue-deep);}
+.subtitle{color:var(--text-2);font-size:13px;margin-top:6px;letter-spacing:.14em;}
+
+/* ========== 按钮 ========== */
+.btn{
+  cursor:pointer;border-radius:8px;border:1px solid transparent;
+  height:38px;padding:0 18px;font-size:14px;
+  transition:background-color .15s,border-color .15s;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:var(--accent-hover);}
+.btn-ghost{background:var(--surface);border-color:var(--border);color:var(--text-2);}
+.btn-ghost:hover{border-color:var(--border-strong);color:var(--text-1);}
+.btn-ghost-danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger);}
+.btn-ghost-danger:hover{background:#F2E2E0;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:var(--danger-hover);}
+.btn-sm{height:30px;padding:0 12px;font-size:13px;}
+:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+
+/* ========== 工具栏 ========== */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.search{position:relative;flex:1 1 240px;min-width:0;}
+.search svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  color:var(--text-3);pointer-events:none;
+}
+.search input{
+  width:100%;height:38px;padding:0 12px 0 33px;
+  border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  font-size:14px;
+}
+.toolbar select{
+  height:38px;padding:0 10px;min-width:132px;max-width:100%;
+  border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  color:var(--text-2);font-size:14px;cursor:pointer;
+}
+.search input:focus,.toolbar select:focus,textarea:focus{
+  outline:none;border-color:var(--blue);
+  box-shadow:0 0 0 2px rgba(74,110,150,.14);
+}
+
+/* 失效类型筛选 chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px;}
+.chip{
+  border:1px solid var(--border);background:var(--surface);color:var(--text-2);
+  border-radius:999px;padding:4px 14px;font-size:13px;cursor:pointer;
+  transition:border-color .15s,color .15s,background-color .15s;
+}
+.chip:hover{border-color:var(--border-strong);color:var(--text-1);}
+.chip.active{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-deep);font-weight:500;}
+
+.list-meta{font-size:12px;color:var(--text-3);margin:4px 2px 14px;}
+
+/* ========== 错题卡片 ========== */
+#list{display:flex;flex-direction:column;gap:12px;}
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:15px 18px;cursor:pointer;transition:border-color .15s,box-shadow .15s;
+}
+.card:hover{border-color:var(--border-strong);}
+.card.open{border-color:var(--blue-border);box-shadow:0 1px 3px rgba(28,39,51,.05);cursor:default;}
+.card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.subject-chip{
+  font-size:12px;color:var(--blue-deep);background:var(--blue-bg);
+  border-radius:4px;padding:1px 8px;white-space:nowrap;
+}
+.chapter{font-size:12px;color:var(--text-3);}
+.tag{margin-left:auto;font-size:12px;padding:2px 10px;border-radius:4px;font-weight:500;white-space:nowrap;}
+.tag-fracture{color:#9C4B44;background:#F7ECEA;border:1px solid #E8CFCC;}
+.tag-deformation{color:#9A6E2F;background:#F7F1E3;border:1px solid #E9DCC0;}
+.tag-wear{color:#5C7188;background:#EEF2F6;border:1px solid #D8E0E8;}
+.tag-corrosion{color:#4E7D5D;background:#EBF3EE;border:1px solid #CFE3D6;}
+.question{margin-top:10px;overflow-wrap:anywhere;}
+.card:not(.open) .question{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.detail{display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);cursor:auto;}
+.card.open .detail{display:block;}
+.detail-block{border-left:2px solid var(--border);padding-left:12px;}
+.detail-block + .detail-block{margin-top:12px;}
+.detail-block h4{font-size:12px;color:var(--text-3);font-weight:500;margin-bottom:2px;}
+.detail-block p{overflow-wrap:anywhere;}
+.meta{margin-top:14px;font-size:12px;color:var(--text-3);overflow-wrap:anywhere;}
+.detail-actions{margin-top:12px;display:flex;gap:10px;justify-content:flex-end;}
+
+/* ========== 空状态 ========== */
+.empty{
+  text-align:center;padding:64px 20px;color:var(--text-2);
+  border:1px dashed var(--border-strong);border-radius:var(--radius);
+}
+.empty h3{font-size:15px;color:var(--text-1);font-weight:500;margin:14px 0 6px;}
+.empty p{font-size:13px;margin-bottom:20px;}
+.foot{margin-top:48px;font-size:12px;color:var(--text-3);text-align:center;}
+
+/* ========== 弹窗 ========== */
+.backdrop{
+  position:fixed;inset:0;background:rgba(31,40,51,.42);z-index:50;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:6vh 16px;overflow-y:auto;
+}
+.backdrop[hidden]{display:none;}
+.modal{
+  background:var(--surface);border-radius:12px;width:100%;max-width:620px;
+  padding:24px 26px;box-shadow:0 8px 30px rgba(28,39,51,.14);
+}
+.modal-sm{max-width:440px;}
+.modal h3{font-size:16px;font-weight:600;margin-bottom:18px;}
+.field{margin-bottom:14px;}
+.field-label{display:block;font-size:13px;color:var(--text-2);margin-bottom:6px;}
+.field input[type="text"],.field textarea,.modal textarea{
+  width:100%;border:1px solid var(--border);border-radius:8px;
+  padding:8px 11px;font-size:14px;background:var(--surface);resize:vertical;
+}
+.field textarea{min-height:70px;}
+.field input::placeholder,.field textarea::placeholder{color:var(--text-3);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;}
+
+/* 失效类型选择（带说明） */
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.type-option{
+  position:relative;display:flex;flex-direction:column;gap:2px;
+  border:1px solid var(--border);border-radius:8px;padding:9px 11px;
+  cursor:pointer;background:var(--surface);
+  transition:border-color .15s,background-color .15s;
+}
+.type-option input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.type-option b{font-size:13px;font-weight:600;}
+.type-option i{font-style:normal;font-size:11px;color:var(--text-3);line-height:1.45;}
+.type-option.checked{border-color:var(--accent);background:#F2F7FE;}
+.type-option.checked b{color:var(--accent);}
+
+/* 删除确认 */
+.del-preview{
+  font-size:13px;color:var(--text-2);background:var(--bg);
+  border-radius:8px;padding:10px 12px;margin-bottom:10px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  overflow-wrap:anywhere;
+}
+.del-hint{font-size:13px;color:var(--danger);}
+
+/* ========== Toast ========== */
+.toast{
+  position:fixed;left:50%;bottom:28px;z-index:60;pointer-events:none;
+  transform:translateX(-50%) translateY(8px);
+  background:#2B333D;color:#fff;font-size:13px;padding:8px 16px;border-radius:8px;
+  opacity:0;transition:opacity .25s,transform .25s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ========== 今日待复习区 ========== */
+.review-section{
+  margin-bottom:24px;
+  background:var(--surface);border:1px solid var(--blue-border);border-radius:var(--radius);
+  overflow:hidden;
+}
+.review-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 18px;border-bottom:1px solid var(--blue-border);
+  background:linear-gradient(180deg,#F2F6FB 0%,#EDF2F7 100%);
+}
+.review-title{font-size:14px;font-weight:600;color:var(--blue-deep);letter-spacing:.02em;}
+.review-title .count{
+  display:inline-block;background:var(--accent);color:#fff;font-size:12px;font-weight:500;
+  border-radius:10px;padding:1px 8px;margin-left:6px;
+}
+.review-date{font-size:12px;color:var(--text-3);}
+.review-body{padding:10px 18px 16px;}
+.review-item{
+  padding:12px 0;border-bottom:1px dashed var(--border);
+}
+.review-item:last-child{border-bottom:none;}
+.review-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+.review-item-head .subject-chip{font-size:12px;}
+.review-item-head .tag{font-size:11px;padding:1px 8px;}
+.review-question{font-size:14px;color:var(--text-1);overflow-wrap:anywhere;}
+.review-question.collapsed{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.review-answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none;}
+.review-item.open .review-answer{display:block;}
+.review-answer .detail-block{border-left:2px solid var(--blue-border);}
+.review-answer .detail-block h4{color:var(--blue-deep);}
+.review-actions{display:flex;gap:10px;margin-top:12px;}
+.review-actions .btn{flex:1;min-width:0;}
+.review-empty{
+  text-align:center;padding:28px 16px;color:var(--text-2);
+  font-size:13px;
+}
+.review-empty b{color:var(--blue-deep);font-weight:500;}
+.review-toggle{
+  margin-top:8px;font-size:13px;color:var(--blue-deep);cursor:pointer;
+  border:none;background:none;padding:0;text-decoration:underline;text-underline-offset:2px;
+}
+.review-toggle:hover{color:var(--accent);}
+
+/* ========== 复习信息（列表卡片） ========== */
+.review-info{
+  margin-left:auto;font-size:12px;color:var(--text-3);white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.review-info .stage-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue);
+}
+.review-info .overdue{color:var(--danger);font-weight:500;}
+.review-info .overdue .stage-dot{background:var(--danger);}
+
+/* ========== 统计区 ========== */
+.stats-section{
+  margin-top:28px;padding:18px 22px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+}
+.stats-title{font-size:14px;font-weight:600;color:var(--text-1);margin-bottom:14px;letter-spacing:.02em;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.stat-numbers{display:flex;gap:24px;margin-bottom:16px;flex-wrap:wrap;}
+.stat-num{text-align:left;}
+.stat-num .val{font-size:22px;font-weight:600;color:var(--blue-deep);line-height:1;}
+.stat-num .lbl{font-size:12px;color:var(--text-3);margin-top:4px;}
+.stat-group + .stat-group{margin-top:14px;}
+.stat-group h4{font-size:12px;color:var(--text-3);font-weight:500;margin-bottom:8px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.bar-label{font-size:12px;color:var(--text-2);width:68px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:14px;background:var(--bg);border-radius:4px;overflow:hidden;min-width:0;}
+.bar-fill{height:100%;border-radius:4px;transition:width .3s ease;}
+.bar-val{font-size:12px;color:var(--text-3);width:28px;text-align:right;flex-shrink:0;}
+
+/* ========== 公式默写 / 轴承速查 ========== */
+.tool-section{
+  margin-bottom:20px;padding:20px 22px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+}
+.tool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.tool-head > div{min-width:0;}
+.tool-title{font-size:16px;font-weight:600;color:var(--text-1);letter-spacing:.02em;}
+.tool-desc{font-size:12px;color:var(--text-2);margin-top:4px;}
+.tool-head .btn{flex-shrink:0;}
+.formula-progress-line{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:18px;font-size:13px;color:var(--text-2);
+}
+.formula-progress-line strong{color:var(--blue-deep);font-weight:600;margin-left:4px;}
+.formula-progress-line span:last-child{font-size:12px;color:var(--text-3);}
+.formula-progress-track{height:6px;margin-top:8px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.formula-progress-bar{height:100%;width:0;background:var(--blue);border-radius:4px;transition:width .25s ease;}
+.formula-card{margin-top:18px;padding:18px;background:var(--bg);border:1px solid var(--border);border-radius:8px;}
+.formula-kicker{font-size:12px;color:var(--text-3);margin-bottom:5px;}
+.formula-name{font-size:17px;font-weight:600;color:var(--blue-deep);overflow-wrap:anywhere;}
+.formula-hint{font-size:13px;color:var(--text-2);margin-top:5px;}
+.formula-card .field-label{margin-top:16px;}
+.formula-input{
+  display:block;width:100%;min-height:76px;padding:9px 11px;resize:vertical;
+  border:1px solid var(--border);border-radius:8px;background:var(--surface);
+  font-size:14px;line-height:1.65;
+}
+.formula-input::placeholder{color:var(--text-3);}
+.formula-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,110,150,.14);}
+.formula-answer{margin-top:14px;padding:13px 14px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:8px;}
+.formula-answer-label{font-size:12px;color:var(--blue-deep);font-weight:500;margin-bottom:4px;}
+.formula-expression{
+  color:var(--text-1);font-family:"Cambria Math","Times New Roman",serif;
+  font-size:19px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.formula-symbols{display:flex;gap:8px;align-items:flex-start;margin-top:9px;font-size:12px;color:var(--text-2);}
+.formula-symbols > span{flex-shrink:0;color:var(--blue-deep);}
+.formula-symbols p{overflow-wrap:anywhere;}
+.formula-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;}
+.formula-review-line{
+  display:flex;align-items:baseline;gap:9px;margin:0 0 12px;padding:9px 12px;
+  color:var(--text-2);background:var(--surface);border:1px dashed var(--blue-border);border-radius:8px;
+  font-size:12px;line-height:1.6;overflow-wrap:anywhere;
+}
+.formula-review-line strong{flex-shrink:0;color:var(--blue-deep);font-weight:500;}
+.formula-complete{margin-top:18px;padding:26px 16px;text-align:center;border:1px dashed var(--blue-border);border-radius:8px;background:var(--blue-bg);}
+.formula-complete p{margin-top:10px;font-size:13px;color:var(--text-2);}
+.quality-stamp{
+  display:inline-block;padding:5px 15px;border:2px solid var(--blue);border-radius:5px;
+  color:var(--blue-deep);font-size:21px;font-weight:600;letter-spacing:.16em;
+  transform:rotate(-3deg);
+}
+.quality-stamp.stamp-animate{animation:qualityStamp .55s ease-out both;}
+@keyframes qualityStamp{
+  0%{opacity:0;transform:scale(1.16) rotate(-8deg);}
+  100%{opacity:1;transform:scale(1) rotate(-3deg);}
+}
+.bearing-form{display:flex;gap:10px;margin-top:18px;}
+.bearing-input{
+  flex:1;min-width:0;height:38px;padding:0 11px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface);font-size:14px;
+}
+.bearing-input::placeholder{color:var(--text-3);}
+.bearing-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,110,150,.14);}
+.bearing-examples{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:var(--text-3);}
+.bearing-example{
+  border:1px solid var(--border);background:var(--surface);color:var(--blue-deep);border-radius:5px;
+  padding:2px 9px;font-size:12px;cursor:pointer;
+}
+.bearing-example:hover{border-color:var(--blue-border);background:var(--blue-bg);}
+.bearing-result{margin-top:16px;padding:15px 16px;border:1px solid var(--blue-border);border-radius:8px;background:var(--blue-bg);}
+.bearing-result-model{font-size:12px;color:var(--text-3);margin-bottom:10px;overflow-wrap:anywhere;}
+.bearing-result-grid{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:12px;}
+.bearing-result-label{display:block;font-size:12px;color:var(--text-3);margin-bottom:2px;}
+.bearing-result-value{display:block;font-size:15px;color:var(--blue-deep);font-weight:600;overflow-wrap:anywhere;}
+.bearing-series-note,.bearing-usage{font-size:12px;color:var(--text-2);margin-top:12px;overflow-wrap:anywhere;}
+.bearing-usage{margin-top:6px;}
+.bearing-error{color:var(--danger);font-size:14px;}
+
+/* ========== 考前冲刺 ========== */
+.sprint-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sprint-date-input{
+  height:38px;padding:0 10px;border:1px solid var(--border);border-radius:8px;
+  background:var(--surface);font-size:13px;color:var(--text-1);
+}
+.sprint-date-input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,110,150,.14);}
+.sprint-head-actions .sprint-date-input{height:30px;font-size:12px;}
+.sprint-head-actions .btn{flex-shrink:0;}
+.sprint-setup{
+  margin-top:18px;padding:22px 20px;text-align:center;
+  background:var(--bg);border:1px dashed var(--border-strong);border-radius:8px;
+}
+.sprint-setup-text{font-size:13px;color:var(--text-2);margin-bottom:14px;}
+.sprint-setup-row{display:flex;gap:10px;justify-content:center;}
+.sprint-setup-row .sprint-date-input{flex:0 1 200px;min-width:0;width:auto;}
+.sprint-diagnosis{
+  display:flex;flex-wrap:wrap;row-gap:12px;
+  margin-top:16px;padding:13px 18px;
+  background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:8px;
+}
+.sprint-diag{display:flex;flex-direction:column;gap:2px;padding-right:18px;margin-right:18px;border-right:1px solid var(--blue-border);}
+.sprint-diag:last-child{border-right:none;margin-right:0;padding-right:0;}
+.sprint-diag b{font-size:19px;font-weight:600;color:var(--blue-deep);line-height:1.15;}
+.sprint-diag span{font-size:12px;color:var(--text-2);white-space:nowrap;}
+.sprint-block{margin-top:24px;}
+.sprint-block-title{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600;color:var(--text-1);letter-spacing:.02em;}
+.sprint-block-sub{font-size:12px;color:var(--text-3);font-weight:400;}
+.sprint-list{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+.sprint-mistake{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;transition:border-color .15s;}
+.sprint-mistake:hover{border-color:var(--border-strong);}
+.sprint-mistake.open{border-color:var(--blue-border);}
+.sprint-item-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sprint-item-head .tag{margin-left:0;}
+.sprint-risk-date{margin-left:auto;font-size:12px;color:var(--text-3);white-space:nowrap;}
+.sprint-risk-date.overdue{color:var(--danger);font-weight:500;}
+.sprint-question{
+  margin-top:8px;font-size:14px;color:var(--text-1);overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.sprint-mistake.open .sprint-question{display:block;}
+.sprint-answer{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);display:none;}
+.sprint-mistake.open .sprint-answer{display:block;}
+.sprint-formula{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 14px;}
+.sprint-formula-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.sprint-formula-head b{font-size:14px;font-weight:600;color:var(--blue-deep);overflow-wrap:anywhere;}
+.sprint-flag{
+  font-size:11px;color:var(--danger);background:var(--danger-bg);
+  border:1px solid var(--danger-border);border-radius:4px;padding:1px 7px;white-space:nowrap;
+}
+.sprint-formula-hint{font-size:12px;color:var(--text-2);margin-top:4px;overflow-wrap:anywhere;}
+.sprint-formula-body{margin-top:10px;padding:10px 12px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:8px;}
+.sprint-formula-body p{
+  font-family:"Cambria Math","Times New Roman",serif;
+  font-size:16px;line-height:1.7;color:var(--text-1);overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.sprint-formula-body span{display:block;margin-top:6px;font-size:12px;color:var(--text-2);overflow-wrap:anywhere;}
+.sprint-formula-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.sprint-plan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px;}
+.sprint-day-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.sprint-day-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;background:var(--bg);border-bottom:1px solid var(--border);
+}
+.sprint-day-head b{font-size:13px;font-weight:600;color:var(--blue-deep);}
+.sprint-day-head span{font-size:12px;color:var(--text-3);white-space:nowrap;}
+.sprint-day-body{padding:5px 12px 9px;}
+.sprint-plan-item{
+  display:flex;align-items:flex-start;gap:8px;padding:7px 0;
+  border-bottom:1px dashed var(--border);cursor:pointer;
+}
+.sprint-plan-item:last-child{border-bottom:none;}
+.sprint-plan-item input{margin:3px 0 0;accent-color:var(--blue);flex-shrink:0;}
+.sprint-plan-text{
+  flex:1;min-width:0;font-size:13px;color:var(--text-1);overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.sprint-plan-item .tag{margin-left:0;flex-shrink:0;font-size:11px;padding:1px 7px;}
+.sprint-plan-item.done .sprint-plan-text{color:var(--text-3);text-decoration:line-through;}
+.sprint-day-rest{padding:7px 0;text-align:center;font-size:12px;color:var(--text-3);}
+.sprint-plan-note{margin-top:12px;font-size:13px;color:var(--text-2);}
+.sprint-empty{
+  margin-top:16px;padding:30px 16px;text-align:center;
+  background:var(--blue-bg);border:1px dashed var(--blue-border);border-radius:8px;
+}
+.sprint-empty h3{font-size:15px;font-weight:600;color:var(--blue-deep);}
+.sprint-empty p{margin-top:6px;font-size:13px;color:var(--text-2);}
+
+/* ========== 移动端 ========== */
+@media (max-width:560px){
+  .wrap{padding:24px 16px 48px;}
+  h1{font-size:20px;}
+  .topbar{padding-bottom:18px;margin-bottom:18px;}
+  .topbar .btn-primary{width:100%;}
+  .search{flex-basis:100%;}
+  .toolbar select{flex:1;min-width:0;}
+  .form-grid{grid-template-columns:1fr;}
+  .type-grid{grid-template-columns:1fr 1fr;}
+  .modal{padding:18px 16px;}
+  .detail-actions{justify-content:stretch;}
+  .detail-actions .btn{flex:1;}
+  .review-head{padding:12px 14px;}
+  .review-body{padding:8px 14px 14px;}
+  .review-actions{flex-direction:column;}
+  .stats-grid{grid-template-columns:1fr;gap:16px;}
+  .stats-section{padding:16px;}
+  .stat-numbers{gap:16px;}
+  .stat-num .val{font-size:20px;}
+  .bar-label{width:56px;font-size:11px;}
+  .review-info{margin-left:0;width:100%;justify-content:flex-end;}
+  .tool-section{padding:16px;}
+  .tool-head{gap:10px;}
+  .tool-head .btn{font-size:12px;padding:0 10px;}
+  .formula-card{padding:14px;}
+  .formula-expression{font-size:17px;}
+  .formula-actions{flex-direction:column;}
+  .formula-actions .btn{width:100%;}
+  .formula-review-line{align-items:flex-start;flex-direction:column;gap:2px;}
+  .bearing-form{flex-direction:column;}
+  .bearing-form .btn{width:100%;}
+  .bearing-result-grid{grid-template-columns:1fr;gap:10px;}
+  .sprint-head-actions{flex:1 1 100%;}
+  .sprint-head-actions .sprint-date-input{flex:1;min-width:0;}
+  .sprint-setup{padding:18px 14px;}
+  .sprint-setup-row{flex-direction:column;}
+  .sprint-setup-row .sprint-date-input{flex:1 1 auto;width:100%;}
+  .sprint-diagnosis{padding:12px 14px;}
+  .sprint-diag{padding-right:12px;margin-right:12px;}
+  .sprint-diag b{font-size:17px;}
+  .sprint-formula-actions{flex-direction:column;}
+  .sprint-formula-actions .btn{width:100%;}
+  .sprint-plan-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="topbar">
+    <div>
+      <h1><span class="hl">淬火</span> · 机械生错题本</h1>
+      <p class="subtitle">把每次失误，淬成硬度</p>
+    </div>
+    <button type="button" class="btn btn-primary" id="addBtn">＋ 新增错题</button>
+  </header>
+
+  <!-- ========== 考前冲刺 ========== -->
+  <section class="tool-section" id="sprintSection" aria-labelledby="sprintTitle">
+    <div class="tool-head">
+      <div>
+        <h2 class="tool-title" id="sprintTitle">考前冲刺</h2>
+        <p class="tool-desc">设个考试日期，把未掌握的错题和公式排进每一天。</p>
+      </div>
+      <div class="sprint-head-actions" id="sprintHeadActions" hidden>
+        <input type="date" class="sprint-date-input" id="sprintDateEdit" aria-label="修改考试日期">
+        <button type="button" class="btn btn-ghost-danger btn-sm" id="sprintClearBtn">清除</button>
+      </div>
+    </div>
+    <form class="sprint-setup" id="sprintSetup">
+      <p class="sprint-setup-text">设置考试日期，自动生成一屏诊断与逐日冲刺清单。</p>
+      <div class="sprint-setup-row">
+        <input type="date" class="sprint-date-input" id="sprintDateInput" aria-label="考试日期">
+        <button type="submit" class="btn btn-primary" id="sprintSetupBtn">生成冲刺计划</button>
+      </div>
+    </form>
+    <div id="sprintActive" hidden>
+      <div class="sprint-diagnosis" aria-live="polite">
+        <div class="sprint-diag"><b id="sprintDiagDays">—</b><span>距考试</span></div>
+        <div class="sprint-diag"><b id="sprintDiagDue">—</b><span>今日到期（道）</span></div>
+        <div class="sprint-diag"><b id="sprintDiagWeak">—</b><span>最薄弱失效模式</span></div>
+        <div class="sprint-diag"><b id="sprintDiagFormulas">—</b><span>没记住公式（条）</span></div>
+      </div>
+      <div class="sprint-empty" id="sprintEmpty" hidden>
+        <h3>暂无高危项，淬火完成</h3>
+        <p>未掌握的错题都已进入稳定复习期，公式也已记住。保持节奏，稳上考场。</p>
+      </div>
+      <div id="sprintBody">
+        <div class="sprint-block">
+          <h3 class="sprint-block-title">高危错题<span class="sprint-block-sub" id="sprintRiskMeta"></span></h3>
+          <div class="sprint-list" id="sprintRiskList"></div>
+        </div>
+        <div class="sprint-block">
+          <h3 class="sprint-block-title">必背公式<span class="sprint-block-sub" id="sprintFormulaMeta"></span></h3>
+          <div class="sprint-list" id="sprintFormulaList"></div>
+        </div>
+        <div class="sprint-block">
+          <h3 class="sprint-block-title">逐日计划</h3>
+          <div class="sprint-plan-grid" id="sprintPlanGrid"></div>
+          <p class="sprint-plan-note" id="sprintPlanNote" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 公式默写 ========== -->
+  <section class="tool-section" id="formulaSection" aria-labelledby="formulaTitle">
+    <div class="tool-head">
+      <div>
+        <h2 class="tool-title" id="formulaTitle">公式默写</h2>
+        <p class="tool-desc">先默写，再对照；输入可选，不做自动判分。</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="formulaResetBtn">重置默写进度</button>
+    </div>
+    <div class="formula-progress-line">
+      <span>已掌握 <strong id="formulaProgress">0/10</strong></span>
+      <span id="formulaRemaining">还剩 10 条</span>
+    </div>
+    <div class="formula-progress-track" aria-hidden="true"><div class="formula-progress-bar" id="formulaProgressBar"></div></div>
+    <div class="formula-card" id="formulaCard">
+      <div class="formula-kicker" id="formulaKicker"></div>
+      <h3 class="formula-name" id="formulaName"></h3>
+      <p class="formula-hint" id="formulaHint"></p>
+      <label class="field-label" for="formulaInput">我的默写（可选）</label>
+      <textarea class="formula-input" id="formulaInput" placeholder="先自己写出公式，再点击显示公式对照"></textarea>
+      <div class="formula-answer" id="formulaAnswer" hidden>
+        <div class="formula-answer-label">标准公式</div>
+        <p class="formula-expression" id="formulaExpression"></p>
+        <div class="formula-symbols"><span>符号说明</span><p id="formulaSymbols"></p></div>
+      </div>
+      <div class="formula-actions">
+        <button type="button" class="btn btn-primary" id="formulaShowBtn">显示公式</button>
+        <button type="button" class="btn btn-primary" id="formulaKnownBtn" hidden>记得了</button>
+        <button type="button" class="btn btn-ghost" id="formulaUnknownBtn" hidden>没记得</button>
+      </div>
+    </div>
+    <div class="formula-complete" id="formulaComplete" hidden aria-live="polite">
+      <span class="quality-stamp" id="qualityStamp">质检合格</span>
+      <p>10 条公式已全部掌握。</p>
+    </div>
+  </section>
+
+  <!-- ========== 轴承型号速查 ========== -->
+  <section class="tool-section" id="bearingSection" aria-labelledby="bearingTitle">
+    <div class="tool-head">
+      <div>
+        <h2 class="tool-title" id="bearingTitle">轴承型号速查</h2>
+        <p class="tool-desc">按型号规则解析，只展示确定的信息。</p>
+      </div>
+    </div>
+    <form class="bearing-form" id="bearingForm">
+      <input class="bearing-input" id="bearingInput" type="text" placeholder="输入型号，如 6208、30212、N310" autocomplete="off" aria-label="轴承型号">
+      <button type="submit" class="btn btn-primary" id="bearingParseBtn">解析</button>
+    </form>
+    <div class="bearing-examples">
+      <span>示例</span>
+      <button type="button" class="bearing-example" data-model="6208">6208</button>
+      <button type="button" class="bearing-example" data-model="30212">30212</button>
+      <button type="button" class="bearing-example" data-model="N310">N310</button>
+      <button type="button" class="bearing-example" data-model="7215">7215</button>
+    </div>
+    <div class="bearing-result" id="bearingResult" hidden aria-live="polite">
+      <div class="bearing-error" id="bearingError" hidden>无法解析，请检查型号</div>
+      <div id="bearingSuccess" hidden>
+        <div class="bearing-result-model" id="bearingResultModel"></div>
+        <div class="bearing-result-grid">
+          <div><span class="bearing-result-label">轴承类型</span><strong class="bearing-result-value" id="bearingType"></strong></div>
+          <div><span class="bearing-result-label">内径</span><strong class="bearing-result-value" id="bearingBore"></strong></div>
+          <div><span class="bearing-result-label">尺寸系列代码</span><strong class="bearing-result-value" id="bearingSeries"></strong></div>
+        </div>
+        <p class="bearing-series-note" id="bearingSeriesNote"></p>
+        <p class="bearing-usage" id="bearingUsage"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="formula-review-line" id="formulaReviewLine" hidden>
+    <strong>待重默公式</strong><span id="formulaRetryNames"></span>
+  </div>
+
+  <!-- ========== 今日待复习 ========== -->
+  <section class="review-section" id="reviewSection" hidden>
+    <div class="review-head">
+      <div class="review-title">今日待复习<span class="count" id="reviewCount">0</span></div>
+      <div class="review-date" id="reviewDate"></div>
+    </div>
+    <div class="review-body" id="reviewBody"></div>
+  </section>
+
+  <section class="toolbar">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="searchInput" type="search" placeholder="搜索题目、错因、解法关键词…" autocomplete="off" aria-label="搜索错题">
+    </div>
+    <select id="subjectFilter" aria-label="按科目筛选">
+      <option value="all">全部科目</option>
+    </select>
+  </section>
+
+  <div class="chips" id="failureChips">
+    <button type="button" class="chip active" data-value="all">全部</button>
+    <button type="button" class="chip" data-value="fracture" title="断裂：计算 / 单位硬伤">断裂</button>
+    <button type="button" class="chip" data-value="deformation" title="变形：思路偏差">变形</button>
+    <button type="button" class="chip" data-value="wear" title="磨损：概念模糊">磨损</button>
+    <button type="button" class="chip" data-value="corrosion" title="腐蚀：久不复习">腐蚀</button>
+  </div>
+
+  <div class="list-meta" id="listMeta"></div>
+  <main id="list"></main>
+
+  <div class="empty" id="emptyAll" hidden>
+    <svg width="44" height="44" viewBox="0 0 48 48" fill="none" stroke="#4A6E96" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M24 6c6 9 10 14 10 20a10 10 0 1 1-20 0c0-6 4-11 10-20z"/>
+      <path d="M10 42h28" opacity=".4"/>
+    </svg>
+    <h3>错题本还是空的</h3>
+    <p>把第一道错题淬进去 —— 记下失误，才能淬出硬度。</p>
+    <button type="button" class="btn btn-primary" id="emptyAddBtn">＋ 新增错题</button>
+  </div>
+
+  <div class="empty" id="emptyFiltered" hidden>
+    <h3>没有符合当前筛选的错题</h3>
+    <p>换个失效类型或科目试试，或者清空关键词。</p>
+    <button type="button" class="btn btn-ghost" id="clearFilterBtn">清除筛选</button>
+  </div>
+
+  <!-- ========== 统计 ========== -->
+  <section class="stats-section" id="statsSection">
+    <div class="stats-title">数据统计</div>
+    <div class="stat-numbers">
+      <div class="stat-num"><div class="val" id="statTotal">0</div><div class="lbl">总题数</div></div>
+      <div class="stat-num"><div class="val" id="statDue">0</div><div class="lbl">今日待复习</div></div>
+    </div>
+    <div class="stats-grid">
+      <div>
+        <div class="stat-group">
+          <h4>各科目题量</h4>
+          <div id="subjectBars"></div>
+        </div>
+      </div>
+      <div>
+        <div class="stat-group">
+          <h4>失效类型分布</h4>
+          <div id="failureBars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">数据仅保存在本机浏览器（localStorage），不会上传。</footer>
+</div>
+
+<!-- 新增 / 编辑弹窗 -->
+<div class="backdrop" id="formBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+    <h3 id="formTitle">新增错题</h3>
+    <form id="itemForm">
+      <div class="form-grid">
+        <div class="field">
+          <label class="field-label" for="fSubject">科目 *</label>
+          <input type="text" id="fSubject" required placeholder="如：机械设计">
+        </div>
+        <div class="field">
+          <label class="field-label" for="fChapter">章节</label>
+          <input type="text" id="fChapter" placeholder="如：螺栓连接">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fQuestion">题目 *</label>
+        <textarea id="fQuestion" required placeholder="题目内容或描述"></textarea>
+      </div>
+      <div class="field">
+        <span class="field-label">失效类型 *（给这道错题做一次失效分析）</span>
+        <div class="type-grid" id="typeGrid">
+          <label class="type-option"><input type="radio" name="failureType" value="fracture" required><b>断裂</b><i>计算 / 单位硬伤</i></label>
+          <label class="type-option"><input type="radio" name="failureType" value="deformation"><b>变形</b><i>思路偏差</i></label>
+          <label class="type-option"><input type="radio" name="failureType" value="wear"><b>磨损</b><i>概念模糊</i></label>
+          <label class="type-option"><input type="radio" name="failureType" value="corrosion"><b>腐蚀</b><i>久不复习</i></label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fMyError">我的错误 *</label>
+        <textarea id="fMyError" required placeholder="当时我是怎么错的？写清具体过程"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fCorrect">正确解法</label>
+        <textarea id="fCorrect" placeholder="正确的思路和步骤"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fReason">错因说明</label>
+        <textarea id="fReason" placeholder="为什么会犯这个错？根因是什么？"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="formCancelBtn">取消</button>
+        <button type="submit" class="btn btn-primary" id="formSaveBtn">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 删除确认弹窗 -->
+<div class="backdrop" id="delBackdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true">
+    <h3>删除这道错题？</h3>
+    <p class="del-preview" id="delPreview"></p>
+    <p class="del-hint">删除后无法恢复。</p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="delCancelBtn">取消</button>
+      <button type="button" class="btn btn-danger" id="delConfirmBtn">确认删除</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ========== 常量与数据层 ========== */
+
+  var STORE_KEY = 'quench.v1.mistakes';
+  var FORMULA_STORE_KEY = 'quench.v1.formulas';
+
+  var FAILURE_TYPES = {
+    fracture:    { name: '断裂', desc: '计算 / 单位硬伤', cls: 'tag-fracture',    color: '#9C4B44', bar: '#D4918B' },
+    deformation: { name: '变形', desc: '思路偏差',        cls: 'tag-deformation', color: '#9A6E2F', bar: '#C9A568' },
+    wear:        { name: '磨损', desc: '概念模糊',        cls: 'tag-wear',        color: '#5C7188', bar: '#9FB2C6' },
+    corrosion:   { name: '腐蚀', desc: '久不复习',        cls: 'tag-corrosion',   color: '#4E7D5D', bar: '#8FB99F' }
+  };
+
+  // 公式原文与符号说明保持给定写法；公式练习状态单独存放。
+  var FORMULAS = [
+    {
+      id: 'f1',
+      name: '滚动轴承基本额定寿命',
+      formula: 'Lh = 10⁶/(60n) · (C/P)^ε',
+      symbols: '球轴承 ε=3，滚子轴承 ε=10/3；n 为转速 r/min，C 基本额定动载荷，P 当量动载荷',
+      hint: '轴承寿命，球和滚子的指数不同'
+    },
+    {
+      id: 'f2',
+      name: '当量动载荷',
+      formula: 'P = fd(X·Fr + Y·Fa)',
+      symbols: 'fd 载荷系数，X 径向系数，Y 轴向系数',
+      hint: '径向载荷与轴向载荷要合成当量动载荷'
+    },
+    {
+      id: 'f3',
+      name: '附加轴向力',
+      formula: '圆锥滚子轴承 Fd = Fr/(2Y)；角接触球轴承 Fd = e·Fr',
+      symbols: '',
+      hint: '圆锥滚子与角接触球轴承的派生轴向力形式不同'
+    },
+    {
+      id: 'f4',
+      name: '齿轮受力',
+      formula: 'Ft = 2T1/d1，Fr = Ft·tanα，Fa = Ft·tanβ',
+      symbols: '斜齿轮才有 Fa，β 螺旋角',
+      hint: '先求圆周力，再分解径向力与轴向力'
+    },
+    {
+      id: 'f5',
+      name: '螺栓拧紧力矩（近似）',
+      formula: 'T ≈ 0.2·F0·d',
+      symbols: 'F0 预紧力，d 螺栓公称直径',
+      hint: '预紧力和螺栓公称直径共同影响力矩'
+    },
+    {
+      id: 'f6',
+      name: '受拉螺栓强度',
+      formula: 'σ = 1.3F/(π·d1²/4) ≤ [σ]',
+      symbols: 'd1 螺纹小径，1.3 计入扭转影响',
+      hint: '受拉螺栓还要计入扭转影响'
+    },
+    {
+      id: 'f7',
+      name: '带传动有效拉力',
+      formula: 'Fe = 1000P/v',
+      symbols: 'P 功率 kW，v 带速 m/s',
+      hint: '功率与带速共同决定有效拉力'
+    },
+    {
+      id: 'f8',
+      name: '链传动平均速度',
+      formula: 'v = z1·n1·p/(60×1000)',
+      symbols: 'z1 小链轮齿数，n1 转速 r/min，p 链节距 mm',
+      hint: '齿数、转速和链节距决定平均速度'
+    },
+    {
+      id: 'f9',
+      name: '蜗杆传动比与效率',
+      formula: 'i = z2/z1，η ≈ tanγ/tan(γ+φv)',
+      symbols: 'γ 导程角，φv 当量摩擦角',
+      hint: '传动比看齿数，效率看导程角与摩擦角'
+    },
+    {
+      id: 'f10',
+      name: '轴的扭转强度（近似）',
+      formula: 'τT = T/(0.2·d³) ≤ [τ]',
+      symbols: '抗扭截面系数 WT≈0.2d³',
+      hint: '圆轴扭转强度与直径的三次方有关'
+    }
+  ];
+
+  var BEARING_TYPES = {
+    '1': { name: '调心球轴承', usage: '适用于径向载荷，并能补偿一定的轴与座孔不同心。' },
+    '2': { name: '调心滚子轴承', usage: '适用于较大径向载荷，并可补偿一定的轴与座孔不同心。' },
+    '3': { name: '圆锥滚子轴承', usage: '适用于径向与轴向联合载荷，常成对使用。' },
+    '5': { name: '推力球轴承', usage: '主要用于承受轴向载荷，不宜用于承受径向载荷。' },
+    '6': { name: '深沟球轴承', usage: '适用于承受径向载荷，也可承受一定的轴向载荷。' },
+    '7': { name: '角接触球轴承', usage: '适用于径向与轴向联合载荷，需注意轴向载荷方向。' },
+    'N': { name: '圆柱滚子轴承', usage: '主要用于承受径向载荷，轴向承载能力需结合具体结构判断。' }
+  };
+
+  // 间隔复习：stage N → 下一次间隔 INTERVALS[N] 天；stage 上限 5
+  var INTERVALS = [1, 2, 4, 7, 15, 30];
+
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function addDays(dateStr, n) {
+    var parts = dateStr.split('-').map(Number);
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function prettyDate(dateStr) {
+    if (!dateStr) return '—';
+    var parts = dateStr.split('-').map(Number);
+    return parts[1] + '月' + parts[2] + '日';
+  }
+
+  function isOverdue(item, today) {
+    if (!item.nextReview) return false;
+    return item.nextReview < today;
+  }
+
+  function nextReviewForStage(newStage) {
+    // 从今天起按新 stage 算下次复习
+    var idx = Math.min(newStage, INTERVALS.length - 1);
+    return addDays(todayStr(), INTERVALS[idx]);
+  }
+
+  function initNextReview() {
+    // 新增时的初始 nextReview = 明天
+    return addDays(todayStr(), 1);
+  }
+
+  // 预置题库（仅首次写入，之后以 localStorage 为准，删了不复活）
+  // 日期按"今天"相对生成，保证任何一天首次打开都有今日到期 / 已逾期 / 未来复习的真实分布
+  function presetDay(offset) { return addDays(todayStr(), offset); }
+
+  var PRESETS = [
+    /* ---------- 机械设计 6 道 ---------- */
+    {
+      id: 'preset-bolt-001',
+      subject: '机械设计',
+      chapter: '螺栓连接',
+      question: '托架用 4 个普通螺栓固定在钢立柱上，受转矩 T = 500 N·m 作用，接合面间摩擦系数 f = 0.15，螺栓中心分布圆半径 r = 120 mm。求每个螺栓所需的预紧力 F0。',
+      myError: '直接把数值代入计算，但把半径 120 当成 120 m 用，没把 mm 换算成 m，算出的预紧力小了 1000 倍，F0 ≈ 6.9 N，还疑惑"怎么这么小"。',
+      correct: '先统一单位：r = 120 mm = 0.12 m。由摩擦传力条件 f·F0·z·r ≥ T，得 F0 = T / (f·z·r) = 500 / (0.15 × 4 × 0.12) ≈ 6944 N，再按许用应力校核螺栓直径。',
+      failureType: 'fracture',
+      reason: '计算硬伤：单位制不统一，mm 与 m 混用。以后做受力题先把所有量换算成国际单位再动笔，算完用数量级常识检查一遍。',
+      createdAt: presetDay(-11) + 'T09:30:00',
+      stage: 0,
+      nextReview: presetDay(-3),
+      status: 'active'
+    },
+    {
+      id: 'preset-bearing-002',
+      subject: '机械设计',
+      chapter: '滚动轴承',
+      question: '某轴由深沟球轴承 6208 支承，转速 n = 960 r/min，受径向载荷 Fr = 4000 N、轴向载荷 Fa = 1500 N，求轴承的基本额定寿命 L10h（C0、e、X、Y 值查表）。',
+      myError: '跳过当量动载荷判断，直接把 Fr 当 P 代入寿命公式 L10h = (10^6 / 60n) × (C/P)^ε，得出的寿命和答案对不上。',
+      correct: '先算 Fa/C0 查表确定 e，再比较 Fa/Fr 与 e：当 Fa/Fr > e 时取 P = XFr + YFa，否则 P = Fr；最后代入 L10h = (10^6 / 60n) × (C/P)^ε，球轴承 ε = 3。',
+      failureType: 'wear',
+      reason: '概念模糊：只记住了寿命公式本身，当量动载荷 P 的确定流程（先查 e、再比较、再取 X、Y）没吃透，公式之间的衔接断了。',
+      createdAt: presetDay(-9) + 'T14:20:00',
+      stage: 1,
+      nextReview: presetDay(0),
+      status: 'active'
+    },
+    {
+      id: 'preset-gear-003',
+      subject: '机械设计',
+      chapter: '齿轮传动',
+      question: '直齿圆柱齿轮传动，轮 1 为主动轮（顺时针转动）驱动轮 2。在啮合点处画出轮 2 齿面上的各分力方向。',
+      myError: '把从动轮 2 的圆周力 Ft2 画成与其转向方向相同，径向力 Fr2 画成背离轮心，整张受力图方向全反。',
+      correct: '圆周力是阻力：从动轮 2 的 Ft2 方向与轮 2 在啮合点的转向相反；径向力沿啮合线指向各自轮心；两轮各分力互为作用力与反作用力，Ft1 = −Ft2、Fr1 = −Fr2。先分清主动 / 从动，再逐个判方向。',
+      failureType: 'deformation',
+      reason: '思路偏差：没有先明确"主动轮受阻力反作用、从动轮受力是驱动来源"这个对象关系就动手画图，属于分析路径走反，不是计算问题。',
+      createdAt: presetDay(-8) + 'T19:45:00',
+      stage: 2,
+      nextReview: presetDay(-1),
+      status: 'active'
+    },
+    {
+      id: 'preset-key-004',
+      subject: '机械设计',
+      chapter: '键连接',
+      question: '平键连接：轴径 d = 45 mm，键宽 b = 14 mm、键高 h = 9 mm，键的工作长度 L = 70 mm，传递转矩 T = 400 N·m，键的许用挤压应力 [σp] = 100 MPa。校核该键连接强度。',
+      myError: '直接用 T 除以键的截面积当作"剪切应力"，写成 τ = T/(b·L)，既没把转矩换成键上的圆周力，也漏掉了挤压强度校核这一项。',
+      correct: '先求键传递的圆周力 F = 2T/d = 2 × 400 / 0.045 ≈ 17.8 kN；挤压面积取轮毂接触高度 h/2 乘工作长度：σp = F / (L·h/2) = 17778 / (0.07 × 0.0045) ≈ 56.4 MPa < 100 MPa，挤压强度足够；再校核剪切 τ = F/(b·L) = 17778 / (0.014 × 0.07) ≈ 18.1 MPa。键连接要同时满足挤压和剪切两个条件，通常挤压起控制作用。',
+      failureType: 'fracture',
+      reason: '计算硬伤：键连接有两个强度条件，力和受力面积都取错，属于公式适用对象没对准就代数的硬伤。',
+      createdAt: presetDay(-20) + 'T20:10:00',
+      stage: 3,
+      nextReview: presetDay(2),
+      status: 'active'
+    },
+    {
+      id: 'preset-belt-005',
+      subject: '机械设计',
+      chapter: '带传动',
+      question: 'V 带传动中，主动轮直径 d1 = 100 mm、转速 n1 = 1450 r/min，测得从动轮实际转速低于理论值，且带在主动轮上打滑。分析打滑原因并说明调整措施。',
+      myError: '认为"打滑就是带太松，绷紧就行"，没考虑小轮包角和有效拉力的极限，直接把张紧力调到最大，结果轴和轴承负荷过大，打滑依旧。',
+      correct: '打滑的本质是所需有效拉力 Fe = 1000P/v 超过了极限摩擦力 Fec = 2F0(e^{fα} − 1)/(e^{fα} + 1)。先算带速 v = πd1n1/60000 ≈ 7.59 m/s 反推 Fe，再检查小轮包角 α1 ≈ 180° − (d2 − d1)/a × 57.3° 是否过小。措施：增大中心距或减小传动比以增大包角、适当增大预紧力、保持带与带轮干燥清洁，而不是一味加大张紧力。',
+      failureType: 'corrosion',
+      reason: '久不复习：打滑的极限条件（欧拉公式）和小轮包角的影响忘干净了，只剩"松了就紧"的经验说法，无法定位真正原因。',
+      createdAt: presetDay(-16) + 'T10:05:00',
+      stage: 0,
+      nextReview: presetDay(-6),
+      status: 'active'
+    },
+    {
+      id: 'preset-shaft-006',
+      subject: '机械设计',
+      chapter: '轴的设计',
+      question: '传动轴在变应力下工作，危险截面有键槽和轴肩过渡。按静强度校核通过，但运行一段时间后在轴肩圆角处断裂。说明原因及正确的校核方法。',
+      myError: '只按 σ = M/W 做了静强度校核，认为"强度够就不会坏"，完全没考虑疲劳、应力集中和尺寸效应，断裂后还以为是材料不合格。',
+      correct: '轴肩圆角处存在应力集中，实际峰值应力远高于名义应力；变应力下要按疲劳强度校核：S = σ−1 / (Kσ·σa/εσ + ψσ·σm) ≥ [S]，其中 Kσ 为有效应力集中系数、εσ 为尺寸系数，还要计入表面质量系数。结构上可加大过渡圆角、开卸载槽、提高表面质量来降低风险。',
+      failureType: 'wear',
+      reason: '概念模糊：把静强度当成了全部强度，疲劳极限、应力集中系数、尺寸系数之间的关系没有建立起来。',
+      createdAt: presetDay(-30) + 'T16:40:00',
+      stage: 4,
+      nextReview: presetDay(9),
+      status: 'active'
+    },
+    /* ---------- 理论力学 6 道 ---------- */
+    {
+      id: 'preset-theo-007',
+      subject: '理论力学',
+      chapter: '静力学',
+      question: '简支梁 AB，A 端为固定铰支座、B 端为可动铰支座，梁上作用集中力 F 和力偶 M。画出整体受力图并求支座反力。',
+      myError: '受力图上只在 A 处画了一个竖直反力，漏掉固定铰的水平反力；又把 B 处可动铰当成固定铰，多画了一个水平反力，列出的方程与未知数个数对不上。',
+      correct: '固定铰 A 提供 FAx、FAy 两个反力，可动铰 B 只提供法向反力 FBy。取整体为研究对象：ΣFx = 0 得 FAx = 0（无水平外载），再由 ΣMA = 0 求 FBy，由 ΣFy = 0 求 FAy。画受力图前先按约束类型数清反力个数，再列方程。',
+      failureType: 'deformation',
+      reason: '思路偏差：没有先按约束类型确定反力个数就列方程，属于受力分析路径缺失，画图这一关就错了。',
+      createdAt: presetDay(-13) + 'T08:55:00',
+      stage: 0,
+      nextReview: presetDay(-2),
+      status: 'active'
+    },
+    {
+      id: 'preset-theo-008',
+      subject: '理论力学',
+      chapter: '力矩与力偶',
+      question: '刚体上 A 点作用力 F，O 为矩心，已知 O 到力 F 作用线的垂直距离为 d、|OA| = 2d。求该力对 O 点的力矩大小与转向。',
+      myError: '把力臂取成 O 到 A 的连线长度 |OA| = 2d，算出的力矩大了一倍；转向又凭直觉判成逆时针，实际应为顺时针，正负号写反。',
+      correct: '力臂是矩心到力作用线的垂直距离 d，不是 |OA|：M = ±F·d。转向按"力使刚体绕 O 转动的方向"判断，逆时针为正、顺时针为负。若用矢量式 M = r × F，r 是从 O 指向作用点 A 的矢径，叉乘顺序反了符号就反。',
+      failureType: 'fracture',
+      reason: '计算硬伤：力臂定义取错、正负号靠感觉，属于几何量与符号取值上的硬伤，跟思路无关。',
+      createdAt: presetDay(-6) + 'T21:15:00',
+      stage: 1,
+      nextReview: presetDay(0),
+      status: 'active'
+    },
+    {
+      id: 'preset-theo-009',
+      subject: '理论力学',
+      chapter: '动量矩定理',
+      question: '质量为 m、半径为 r 的均质圆盘绕通过盘心且垂直于盘面的固定轴转动，角速度 ω。求它对转轴的动量矩，并说明角加速度由什么决定。',
+      myError: '直接用质点动量 p = mv 乘半径当动量矩，写成 H = m·ωr·r = mωr²，系数错成 1；又认为角加速度只取决于所加力矩大小，与转动惯量无关。',
+      correct: '均质圆盘对中心轴的转动惯量 J = mr²/2，动量矩 H = Jω = mr²ω/2。转动定律 M = Jα，角加速度由合力矩和转动惯量共同决定，同一力矩下 J 越大 α 越小。',
+      failureType: 'fracture',
+      reason: '计算硬伤：把质点的动量矩 mvr 直接套到刚体上，转动惯量的 1/2 系数丢了，公式适用对象没分清。',
+      createdAt: presetDay(-10) + 'T15:25:00',
+      stage: 2,
+      nextReview: presetDay(-1),
+      status: 'active'
+    },
+    {
+      id: 'preset-theo-010',
+      subject: '理论力学',
+      chapter: '虚位移原理',
+      question: '用虚位移原理求图示机构在平衡位置时主动力 F 与弹簧力之间的关系（各杆长已知，忽略摩擦）。',
+      myError: '把虚位移当成真实位移，还给系统加上惯性力和约束反力一起做虚功，写出的虚功方程里多出一堆本来不做功的项。',
+      correct: '虚位移是约束允许的、假想的无限小位移，与时间无关；理想约束的反力在虚位移上做功为零，不必计入。虚功方程 δW = ΣFi·δri = 0 只需计主动力（含弹簧力）。用几何关系把各点虚位移统一用同一个广义坐标表示，再令其系数为零即得平衡条件。',
+      failureType: 'wear',
+      reason: '概念模糊：虚位移、真实位移、理想约束三个概念混在一起，虚功方程里塞进了本不该出现的项。',
+      createdAt: presetDay(-24) + 'T11:35:00',
+      stage: 3,
+      nextReview: presetDay(3),
+      status: 'active'
+    },
+    {
+      id: 'preset-theo-011',
+      subject: '理论力学',
+      chapter: '刚体平面运动',
+      question: '曲柄滑块机构中，曲柄以角速度 ω1 转动。求图示位置滑块的速度大小和方向。',
+      myError: '直接拿曲柄端点的速度当滑块速度，或用 v = ω1·r 乘一个"角度修正系数"，方向和大小都对不上。',
+      correct: '先确定连杆的速度瞬心：连杆一端点速度垂直于曲柄，滑块速度沿导轨，过两点分别作速度垂线，交点即瞬心 P。于是连杆角速度 ω2 = vA / PA，滑块速度 vB = ω2·PB，方向沿导轨。平面运动求速度的关键是先用速度方向定瞬心，再用瞬心到各点的距离换算。',
+      failureType: 'deformation',
+      reason: '思路偏差：不知道平面运动要用速度瞬心把角速度与各点速度连起来，凭直觉估速度，分析路径走错。',
+      createdAt: presetDay(-14) + 'T17:50:00',
+      stage: 0,
+      nextReview: presetDay(-4),
+      status: 'active'
+    },
+    {
+      id: 'preset-theo-012',
+      subject: '理论力学',
+      chapter: '摩擦',
+      question: '物块静置于倾角 α 的斜面上，接触面静摩擦系数 f = 0.3。判断物块是否会下滑，并用摩擦角说明自锁条件。',
+      myError: '只拿 tanα 与 f 比大小就下结论，把摩擦角 φ = arctan f 忘掉了；也没区分最大静摩擦力与滑动摩擦力，认为"一动就永远加速"。',
+      correct: '摩擦角 φf = arctan f = arctan 0.3 ≈ 16.7°。当 α ≤ φf 时最大静摩擦力足以平衡重力沿斜面分量，物块保持静止（自锁）；α > φf 才开始下滑。还需注意最大静摩擦系数略大于滑动摩擦系数，起动瞬间与滑动中的受力不同。',
+      failureType: 'corrosion',
+      reason: '久不复习：摩擦角与自锁条件是很久没回顾的知识点，只记得 tanα 与 f 的比较形式，忘了它的几何含义。',
+      createdAt: presetDay(-18) + 'T09:10:00',
+      stage: 1,
+      nextReview: presetDay(1),
+      status: 'active'
+    },
+    /* ---------- 材料力学 6 道 ---------- */
+    {
+      id: 'preset-mech-013',
+      subject: '材料力学',
+      chapter: '弯曲应力',
+      question: '矩形截面简支梁，b = 200 mm、h = 300 mm，跨度 l = 4 m，跨中作用集中力 F = 20 kN。求跨中截面最大弯曲正应力。',
+      myError: '惯性矩 I = bh³/12 算完后又乘了一次 h，忘了除以 h/2；抗弯截面系数 W 与 I 的关系没理清，结果大了 2 倍。',
+      correct: '跨中最大弯矩 M = Fl/4 = 20×10³ × 4 / 4 = 20 kN·m。I = bh³/12 = 0.2 × 0.3³ / 12 = 4.5×10⁻⁴ m⁴，W = I/(h/2) = bh²/6 = 0.2 × 0.09 / 6 = 3×10⁻³ m³。σmax = M/W = 20×10³ / (3×10⁻³) ≈ 6.67 MPa。',
+      failureType: 'fracture',
+      reason: '计算硬伤：截面几何性质 I 与 W 的关系记混，代数时多乘了一个 h，属于公式与单位层面的硬伤。',
+      createdAt: presetDay(-12) + 'T13:20:00',
+      stage: 2,
+      nextReview: presetDay(-2),
+      status: 'active'
+    },
+    {
+      id: 'preset-mech-014',
+      subject: '材料力学',
+      chapter: '扭转',
+      question: '实心圆轴直径 d = 60 mm，传递扭矩 T = 1.2 kN·m。求轴表面的最大扭转切应力，并说明切应力沿半径的分布。',
+      myError: '用 τ = T/(πd²/4) 算，把抗扭截面系数当成截面积；没记住实心圆轴 Wt = πd³/16，量纲明显不对却照抄下去。',
+      correct: 'Wt = πd³/16 = π × 0.06³ / 16 ≈ 4.24×10⁻⁵ m³，τmax = T/Wt = 1200 / (4.24×10⁻⁵) ≈ 28.3 MPa。切应力沿半径线性分布，轴表面最大、轴心为零；空心轴则要换成 Wt = πD³(1 − α⁴)/16。',
+      failureType: 'wear',
+      reason: '概念模糊：抗扭截面系数 Wt 与截面积、与抗弯截面模量混为一谈，公式记混导致量纲都对不上。',
+      createdAt: presetDay(-7) + 'T10:40:00',
+      stage: 0,
+      nextReview: presetDay(0),
+      status: 'active'
+    },
+    {
+      id: 'preset-mech-015',
+      subject: '材料力学',
+      chapter: '压杆稳定',
+      question: '两端铰支的矩形截面压杆，b = 40 mm、h = 60 mm，杆长 l = 1.5 m，材料 E = 200 GPa。按欧拉公式求临界力。',
+      myError: '惯性矩随手取了 I = bh³/12（绕强轴），没检查压杆会先在弱轴方向失稳；长度单位 mm 也没换算成 m 就代进欧拉公式，临界力小了 10⁶ 倍。',
+      correct: '压杆绕弱轴失稳，取 Imin = hb³/12 = 0.06 × 0.04³ / 12 = 3.2×10⁻⁷ m⁴。两端铰支 μ = 1，计算长度 μl = 1.5 m。Fcr = π²EI/(μl)² = π² × 200×10⁹ × 3.2×10⁻⁷ / 1.5² ≈ 281 kN。还要用柔度 λ = μl/i 检查是否满足 λ ≥ λp，否则应改用经验公式。',
+      failureType: 'fracture',
+      reason: '计算硬伤：惯性矩取错方向、单位未统一，两个错误叠加，结果数量级直接错掉。',
+      createdAt: presetDay(-22) + 'T18:30:00',
+      stage: 3,
+      nextReview: presetDay(4),
+      status: 'active'
+    },
+    {
+      id: 'preset-mech-016',
+      subject: '材料力学',
+      chapter: '应力状态',
+      question: '已知某点应力状态 σx = 80 MPa、σy = −40 MPa、τx = 50 MPa。求主应力及主平面方向。',
+      myError: '直接取 σ1 = σx、σ3 = σy，认为切应力不影响主应力；求主方向时把分母 σx − σy 的符号丢了，算出的主平面差 90°。',
+      correct: 'σ1,3 = (σx + σy)/2 ± √[((σx − σy)/2)² + τx²] = 20 ± √(60² + 50²) = 20 ± 78.1，得 σ1 ≈ 98.1 MPa、σ3 ≈ −58.1 MPa、σ2 = 0（平面应力状态）。主方向 tan2α0 = 2τx/(σx − σy)，注意正负号约定，算完要回代确认哪个角对应哪个主应力。',
+      failureType: 'deformation',
+      reason: '思路偏差：把主应力等同于正应力分量，忽略了切应力对主方向的转动作用，应力状态分析路径缺失。',
+      createdAt: presetDay(-9) + 'T20:05:00',
+      stage: 1,
+      nextReview: presetDay(-1),
+      status: 'active'
+    },
+    {
+      id: 'preset-mech-017',
+      subject: '材料力学',
+      chapter: '组合变形',
+      question: '悬臂圆轴同时承受横向力 F 与扭矩 T。指出危险截面位置，并按第三强度理论写出强度条件。',
+      myError: '把弯曲正应力和扭转切应力分别与各自许用值比较，认为"两项分别合格就安全"，没有用强度理论把同一点的应力合成，低估了危险程度。',
+      correct: '危险截面在固定端，弯矩 M = Fl 与扭矩 T 同时取最大值。按第三强度理论（最大切应力）σr3 = √(σ² + 4τ²)，圆轴代入抗弯截面模量后得 σr3 = √(M² + T²)/W ≤ [σ]；第四强度理论为 √(M² + 0.75T²)/W。组合变形必须先合成再比较。',
+      failureType: 'deformation',
+      reason: '思路偏差：把组合变形当成两个独立问题分别校核，缺少"同一点应力叠加后用强度理论合成"这一步。',
+      createdAt: presetDay(-34) + 'T14:15:00',
+      stage: 4,
+      nextReview: presetDay(12),
+      status: 'active'
+    },
+    {
+      id: 'preset-mech-018',
+      subject: '材料力学',
+      chapter: '梁的变形',
+      question: '简支梁跨度 l，跨中作用集中力 F，同时全梁受均布载荷 q。用叠加法求跨中挠度（EI 为常数）。',
+      myError: '不查表也不叠加，凭记忆写了个"综合公式"；即使叠加，也把均布载荷简支梁的 5ql⁴/(384EI) 记成 ql⁴/(8EI)，也从没想过叠加原理的适用前提。',
+      correct: '在线弹性、小变形前提下，各载荷引起的挠度可线性叠加：w = Fl³/(48EI) + 5ql⁴/(384EI)，两分量方向相同取同号。叠加的前提是材料服从胡克定律且变形远小于跨度；超出线弹性范围或大变形时不能直接叠加。',
+      failureType: 'corrosion',
+      reason: '久不复习：常用挠度系数记不牢，叠加原理的适用前提（线弹性、小变形）也很久没有回顾。',
+      createdAt: presetDay(-19) + 'T16:00:00',
+      stage: 2,
+      nextReview: presetDay(2),
+      status: 'active'
+    }
+  ];
+
+  function uid() {
+    return (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function loadItems() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw !== null) {
+        var data = JSON.parse(raw);
+        if (Array.isArray(data)) return data;
+      }
+    } catch (e) { /* 数据损坏时按首次使用重建 */ }
+    var seeded = PRESETS.slice();
+    localStorage.setItem(STORE_KEY, JSON.stringify(seeded));
+    return seeded;
+  }
+
+  function formulaById(id) {
+    for (var i = 0; i < FORMULAS.length; i++) {
+      if (FORMULAS[i].id === id) return FORMULAS[i];
+    }
+    return null;
+  }
+
+  function newFormulaState() {
+    return {
+      mastered: [],
+      retry: [],
+      queue: FORMULAS.map(function (item) { return item.id; })
+    };
+  }
+
+  function validFormulaIds(value) {
+    var result = [];
+    if (!Array.isArray(value)) return result;
+    value.forEach(function (id) {
+      if (formulaById(id) && result.indexOf(id) === -1) result.push(id);
+    });
+    return result;
+  }
+
+  function loadFormulaState() {
+    var clean = newFormulaState();
+    try {
+      var raw = localStorage.getItem(FORMULA_STORE_KEY);
+      if (raw === null) return clean;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return clean;
+      clean.mastered = validFormulaIds(saved.mastered);
+      clean.retry = validFormulaIds(saved.retry).filter(function (id) {
+        return clean.mastered.indexOf(id) === -1;
+      });
+      clean.queue = [];
+      validFormulaIds(saved.queue).forEach(function (id) {
+        if (clean.mastered.indexOf(id) === -1) clean.queue.push(id);
+      });
+      FORMULAS.forEach(function (item) {
+        if (clean.mastered.indexOf(item.id) === -1 && clean.queue.indexOf(item.id) === -1) {
+          clean.queue.push(item.id);
+        }
+      });
+      return clean;
+    } catch (e) {
+      return clean;
+    }
+  }
+
+  function saveFormulaState() {
+    localStorage.setItem(FORMULA_STORE_KEY, JSON.stringify(formulaState));
+  }
+
+  var state = {
+    items: loadItems(),
+    search: '',
+    subject: 'all',
+    failure: 'all',
+    expandedId: null,
+    editingId: null,
+    pendingDeleteId: null
+  };
+  var formulaState = loadFormulaState();
+  var formulaRevealed = false;
+  var formulaJustCompleted = false;
+
+  function saveItems() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state.items));
+  }
+
+  /* ========== DOM ========== */
+
+  function $(s) { return document.querySelector(s); }
+
+  var listEl = $('#list');
+  var metaEl = $('#listMeta');
+  var searchInput = $('#searchInput');
+  var subjectSel = $('#subjectFilter');
+  var chipsEl = $('#failureChips');
+  var emptyAll = $('#emptyAll');
+  var emptyFiltered = $('#emptyFiltered');
+  var formBackdrop = $('#formBackdrop');
+  var formEl = $('#itemForm');
+  var formTitle = $('#formTitle');
+  var delBackdrop = $('#delBackdrop');
+  var delPreview = $('#delPreview');
+  var toastEl = $('#toast');
+
+  var reviewSection = $('#reviewSection');
+  var reviewCount = $('#reviewCount');
+  var reviewDate = $('#reviewDate');
+  var reviewBody = $('#reviewBody');
+  var statsSection = $('#statsSection');
+  var statTotal = $('#statTotal');
+  var statDue = $('#statDue');
+  var subjectBars = $('#subjectBars');
+  var failureBars = $('#failureBars');
+
+  var formulaCard = $('#formulaCard');
+  var formulaKicker = $('#formulaKicker');
+  var formulaName = $('#formulaName');
+  var formulaHint = $('#formulaHint');
+  var formulaInput = $('#formulaInput');
+  var formulaAnswer = $('#formulaAnswer');
+  var formulaExpression = $('#formulaExpression');
+  var formulaSymbols = $('#formulaSymbols');
+  var formulaShowBtn = $('#formulaShowBtn');
+  var formulaKnownBtn = $('#formulaKnownBtn');
+  var formulaUnknownBtn = $('#formulaUnknownBtn');
+  var formulaProgress = $('#formulaProgress');
+  var formulaRemaining = $('#formulaRemaining');
+  var formulaProgressBar = $('#formulaProgressBar');
+  var formulaComplete = $('#formulaComplete');
+  var qualityStamp = $('#qualityStamp');
+  var formulaReviewLine = $('#formulaReviewLine');
+  var formulaRetryNames = $('#formulaRetryNames');
+
+  var bearingForm = $('#bearingForm');
+  var bearingInput = $('#bearingInput');
+  var bearingResult = $('#bearingResult');
+  var bearingError = $('#bearingError');
+  var bearingSuccess = $('#bearingSuccess');
+  var bearingResultModel = $('#bearingResultModel');
+  var bearingType = $('#bearingType');
+  var bearingBore = $('#bearingBore');
+  var bearingSeries = $('#bearingSeries');
+  var bearingSeriesNote = $('#bearingSeriesNote');
+  var bearingUsage = $('#bearingUsage');
+
+  // 今日待复习区展开状态（每题独立）
+  var reviewOpenMap = {};
+
+  var f = {
+    subject: $('#fSubject'),
+    chapter: $('#fChapter'),
+    question: $('#fQuestion'),
+    myError: $('#fMyError'),
+    correct: $('#fCorrect'),
+    reason: $('#fReason')
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ========== 公式默写 ========== */
+
+  function getCurrentFormula() {
+    for (var i = 0; i < formulaState.queue.length; i++) {
+      var item = formulaById(formulaState.queue[i]);
+      if (item && formulaState.mastered.indexOf(item.id) === -1) return item;
+    }
+    return null;
+  }
+
+  function renderFormula() {
+    var total = FORMULAS.length;
+    var masteredCount = formulaState.mastered.length;
+    formulaProgress.textContent = masteredCount + '/' + total;
+    formulaRemaining.textContent = '还剩 ' + (total - masteredCount) + ' 条';
+    formulaProgressBar.style.width = (masteredCount / total * 100) + '%';
+
+    var retryNames = formulaState.retry.map(function (id) {
+      var item = formulaById(id);
+      return item ? item.name : '';
+    }).filter(function (name) { return !!name; });
+    formulaRetryNames.textContent = retryNames.join('、');
+    formulaReviewLine.hidden = retryNames.length === 0;
+
+    var current = getCurrentFormula();
+    formulaCard.hidden = !current;
+    formulaComplete.hidden = !!current;
+    if (!current) {
+      if (formulaJustCompleted) {
+        qualityStamp.classList.remove('stamp-animate');
+        void qualityStamp.offsetWidth;
+        qualityStamp.classList.add('stamp-animate');
+        formulaJustCompleted = false;
+      }
+      return;
+    }
+
+    formulaKicker.textContent = '第 ' + (FORMULAS.indexOf(current) + 1) + ' 条 · 共 ' + total + ' 条';
+    formulaName.textContent = current.name;
+    formulaHint.textContent = current.hint;
+    formulaInput.value = '';
+    formulaExpression.textContent = '';
+    formulaSymbols.textContent = '';
+    formulaAnswer.hidden = true;
+    formulaShowBtn.hidden = false;
+    formulaKnownBtn.hidden = true;
+    formulaUnknownBtn.hidden = true;
+    formulaRevealed = false;
+  }
+
+  function revealFormula() {
+    var current = getCurrentFormula();
+    if (!current) return;
+    formulaExpression.textContent = current.formula;
+    formulaSymbols.textContent = current.symbols || '—';
+    formulaAnswer.hidden = false;
+    formulaShowBtn.hidden = true;
+    formulaKnownBtn.hidden = false;
+    formulaUnknownBtn.hidden = false;
+    formulaRevealed = true;
+  }
+
+  function finishFormula(remembered) {
+    if (!formulaRevealed) return;
+    var current = getCurrentFormula();
+    if (!current) return;
+    if (remembered) {
+      if (formulaState.mastered.indexOf(current.id) === -1) formulaState.mastered.push(current.id);
+      formulaState.retry = formulaState.retry.filter(function (id) { return id !== current.id; });
+      formulaState.queue = formulaState.queue.filter(function (id) { return id !== current.id; });
+      formulaJustCompleted = formulaState.mastered.length === FORMULAS.length;
+      toast('已掌握：' + current.name);
+    } else {
+      if (formulaState.retry.indexOf(current.id) === -1) formulaState.retry.push(current.id);
+      formulaState.queue = formulaState.queue.filter(function (id) { return id !== current.id; });
+      formulaState.queue.push(current.id);
+      formulaJustCompleted = false;
+      toast('已加入待重默，稍后再试');
+    }
+    saveFormulaState();
+    renderFormula();
+    renderSprint();
+  }
+
+  formulaShowBtn.addEventListener('click', revealFormula);
+  formulaKnownBtn.addEventListener('click', function () { finishFormula(true); });
+  formulaUnknownBtn.addEventListener('click', function () { finishFormula(false); });
+  $('#formulaResetBtn').addEventListener('click', function () {
+    formulaState = newFormulaState();
+    formulaJustCompleted = false;
+    saveFormulaState();
+    renderFormula();
+    renderSprint();
+    toast('默写进度已重置');
+  });
+
+  /* ========== 轴承型号速查 ========== */
+
+  function parseBearingModel(raw) {
+    var model = String(raw == null ? '' : raw).trim().toUpperCase();
+    // 只接受规则覆盖的 4～6 位型号：首位类型 + 中间系列 + 末两位内径代码。
+    if (!/^(?:[123567]\d{3,5}|N\d{3,5})$/.test(model)) return null;
+    var type = BEARING_TYPES[model.charAt(0)];
+    var boreCode = model.slice(-2);
+    var bore;
+    if (boreCode === '00') bore = 10;
+    else if (boreCode === '01') bore = 12;
+    else if (boreCode === '02') bore = 15;
+    else if (boreCode === '03') bore = 17;
+    else bore = Number(boreCode) * 5;
+    var series = model.slice(1, -2);
+    if (!type || !series || !isFinite(bore)) return null;
+    return { model: model, type: type.name, bore: bore, series: series, usage: type.usage };
+  }
+
+  function renderBearingResult(result) {
+    bearingResult.hidden = false;
+    bearingError.hidden = !!result;
+    bearingSuccess.hidden = !result;
+    if (!result) {
+      bearingResultModel.textContent = '';
+      bearingType.textContent = '';
+      bearingBore.textContent = '';
+      bearingSeries.textContent = '';
+      bearingSeriesNote.textContent = '';
+      bearingUsage.textContent = '';
+      return;
+    }
+    bearingResultModel.textContent = '型号 ' + result.model;
+    bearingType.textContent = result.type;
+    bearingBore.textContent = result.bore + ' mm';
+    bearingSeries.textContent = result.series;
+    bearingSeriesNote.textContent = '中间数字为宽度 / 直径系列代码，原样为 ' + result.series + '；数字越大，外形越宽 / 越大，不推算具体外径。';
+    bearingUsage.textContent = '用途提示：' + result.usage;
+  }
+
+  bearingForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    renderBearingResult(parseBearingModel(bearingInput.value));
+  });
+  document.querySelectorAll('.bearing-example').forEach(function (button) {
+    button.addEventListener('click', function () {
+      bearingInput.value = button.dataset.model;
+      renderBearingResult(parseBearingModel(button.dataset.model));
+    });
+  });
+
+  /* ========== 渲染 ========== */
+
+  function getFiltered() {
+    var q = state.search.trim().toLowerCase();
+    return state.items.filter(function (it) {
+      if (state.subject !== 'all' && it.subject !== state.subject) return false;
+      if (state.failure !== 'all' && it.failureType !== state.failure) return false;
+      if (q) {
+        var hay = [it.question, it.myError, it.correct, it.reason, it.chapter, it.subject]
+          .map(function (v) { return String(v || ''); }).join('\n').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function cardHTML(item) {
+    var t = FAILURE_TYPES[item.failureType] || { name: item.failureType || '未分类', desc: '', cls: 'tag-wear', color: '#5C7188', bar: '#9FB2C6' };
+    var open = state.expandedId === item.id ? ' open' : '';
+    // 复习信息
+    var today = todayStr();
+    var overdue = isOverdue(item, today);
+    var nextReviewText;
+    if (item.nextReview) {
+      nextReviewText = prettyDate(item.nextReview) + ' 复习';
+    } else {
+      nextReviewText = '未排复习';
+    }
+    var stageText = '第' + (item.stage || 0) + '阶段';
+    var infoClass = 'review-info' + (overdue ? ' overdue' : '');
+    var infoContent = overdue
+      ? '<span class="stage-dot"></span>' + esc(stageText) + ' · 已逾期'
+      : '<span class="stage-dot"></span>' + esc(stageText) + ' · ' + esc(nextReviewText);
+
+    return '<article class="card' + open + '" data-id="' + esc(item.id) + '">' +
+      '<div class="card-head">' +
+        '<span class="subject-chip">' + esc(item.subject) + '</span>' +
+        (item.chapter ? '<span class="chapter">§ ' + esc(item.chapter) + '</span>' : '') +
+        '<span class="tag ' + t.cls + '" title="' + t.name + '：' + t.desc + '">' + t.name + '</span>' +
+        '<span class="' + infoClass + '">' + infoContent + '</span>' +
+      '</div>' +
+      '<p class="question">' + esc(item.question) + '</p>' +
+      '<div class="detail">' +
+        '<div class="detail-block"><h4>我的错误</h4><p>' + (esc(item.myError) || '—') + '</p></div>' +
+        '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(item.correct) || '—') + '</p></div>' +
+        '<div class="detail-block"><h4>错因说明</h4><p>' + (esc(item.reason) || '—') + '</p></div>' +
+        '<p class="meta">创建于 ' + esc(String(item.createdAt || '').slice(0, 10)) +
+          ' · 失效类型：' + t.name + (t.desc ? '（' + t.desc + '）' : '') + '</p>' +
+        '<div class="detail-actions">' +
+          '<button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="' + esc(item.id) + '">编辑</button>' +
+          '<button type="button" class="btn btn-ghost-danger btn-sm" data-act="delete" data-id="' + esc(item.id) + '">删除</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function render() {
+    // 科目下拉：从数据动态生成，保持当前选择
+    var subjects = [];
+    state.items.forEach(function (it) {
+      var s = String(it.subject || '');
+      if (s && subjects.indexOf(s) === -1) subjects.push(s);
+    });
+    subjects.sort(function (a, b) { return a.localeCompare(b, 'zh'); });
+    subjectSel.innerHTML = '<option value="all">全部科目</option>' +
+      subjects.map(function (s) {
+        return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+      }).join('');
+    subjectSel.value = state.subject;
+    if (subjectSel.value !== state.subject) { // 科目被删光等情况，回退到全部
+      state.subject = 'all';
+      subjectSel.value = 'all';
+    }
+
+    var list = getFiltered();
+    metaEl.textContent = '共 ' + state.items.length + ' 条错题 · 当前显示 ' + list.length + ' 条';
+    listEl.innerHTML = list.map(cardHTML).join('');
+
+    emptyAll.hidden = state.items.length !== 0;
+    emptyFiltered.hidden = !(state.items.length !== 0 && list.length === 0);
+
+    renderReview();
+    renderStats();
+    renderSprint();
+  }
+
+  function setChipActive() {
+    chipsEl.querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('active', c.dataset.value === state.failure);
+    });
+  }
+
+  /* ========== 今日待复习 ========== */
+
+  function getDueItems() {
+    var today = todayStr();
+    return state.items.filter(function (it) {
+      if (it.status !== 'active') return false;
+      // nextReview 为空视为今天（预置数据兼容）
+      if (!it.nextReview) return true;
+      return it.nextReview <= today;
+    });
+  }
+
+  function reviewItemHTML(item, open) {
+    var t = FAILURE_TYPES[item.failureType] || { name: item.failureType || '未分类', desc: '', cls: 'tag-wear' };
+    var cls = 'review-item' + (open ? ' open' : '');
+    var qCls = 'review-question' + (open ? '' : ' collapsed');
+    return '<div class="' + cls + '" data-id="' + esc(item.id) + '">' +
+      '<div class="review-item-head">' +
+        '<span class="subject-chip">' + esc(item.subject) + '</span>' +
+        (item.chapter ? '<span class="chapter" style="font-size:12px;color:var(--text-3)">§ ' + esc(item.chapter) + '</span>' : '') +
+        '<span class="tag ' + t.cls + '">' + t.name + '</span>' +
+      '</div>' +
+      '<p class="' + qCls + '">' + esc(item.question) + '</p>' +
+      (open
+        ? '<div class="review-answer">' +
+            '<div class="detail-block"><h4>我的错误</h4><p>' + (esc(item.myError) || '—') + '</p></div>' +
+            '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(item.correct) || '—') + '</p></div>' +
+            '<div class="detail-block"><h4>错因说明</h4><p>' + (esc(item.reason) || '—') + '</p></div>' +
+            '<div class="review-actions">' +
+              '<button type="button" class="btn btn-ghost" data-act="review-wrong" data-id="' + esc(item.id) + '">又错了</button>' +
+              '<button type="button" class="btn btn-primary" data-act="review-right" data-id="' + esc(item.id) + '">做对了</button>' +
+            '</div>' +
+          '</div>'
+        : '<button type="button" class="review-toggle" data-act="show-review" data-id="' + esc(item.id) + '">显示答案</button>'
+      ) +
+    '</div>';
+  }
+
+  function renderReview() {
+    var due = getDueItems();
+    reviewCount.textContent = due.length;
+    reviewDate.textContent = todayStr();
+
+    if (due.length === 0) {
+      reviewSection.hidden = false;
+      reviewBody.innerHTML = '<div class="review-empty">今日无待复习，<b>淬火完成</b>。</div>';
+      return;
+    }
+    reviewSection.hidden = false;
+
+    // 只保留仍在 due 列表里的展开状态
+    var dueIds = {};
+    due.forEach(function (it) { dueIds[it.id] = true; });
+    Object.keys(reviewOpenMap).forEach(function (k) {
+      if (!dueIds[k]) delete reviewOpenMap[k];
+    });
+
+    reviewBody.innerHTML = due.map(function (it) {
+      return reviewItemHTML(it, !!reviewOpenMap[it.id]);
+    }).join('');
+  }
+
+  /* ========== 统计 ========== */
+
+  function renderStats() {
+    var items = state.items;
+    var due = getDueItems();
+    statTotal.textContent = items.length;
+    statDue.textContent = due.length;
+
+    // 科目统计
+    var subjCount = {};
+    items.forEach(function (it) {
+      var s = String(it.subject || '');
+      if (s) subjCount[s] = (subjCount[s] || 0) + 1;
+    });
+    var subjKeys = Object.keys(subjCount).sort(function (a, b) { return b.localeCompare(a, 'zh'); });
+    var subjMax = 0;
+    subjKeys.forEach(function (k) { if (subjCount[k] > subjMax) subjMax = subjCount[k]; });
+    var subjHTML = '';
+    if (subjKeys.length === 0) {
+      subjHTML = '<div style="font-size:12px;color:var(--text-3)">暂无数据</div>';
+    } else {
+      subjKeys.forEach(function (k) {
+        var w = Math.max(4, Math.round((subjCount[k] / subjMax) * 100));
+        subjHTML += '<div class="bar-row">' +
+          '<span class="bar-label" title="' + esc(k) + '">' + esc(k) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:var(--blue)"></div></div>' +
+          '<span class="bar-val">' + subjCount[k] + '</span>' +
+        '</div>';
+      });
+    }
+    subjectBars.innerHTML = subjHTML;
+
+    // 失效类型统计（固定四种，保持顺序）
+    var failureCount = { fracture: 0, deformation: 0, wear: 0, corrosion: 0 };
+    items.forEach(function (it) {
+      if (failureCount.hasOwnProperty(it.failureType)) failureCount[it.failureType]++;
+    });
+    var fMax = 0;
+    Object.keys(failureCount).forEach(function (k) { if (failureCount[k] > fMax) fMax = failureCount[k]; });
+    var fHTML = '';
+    Object.keys(FAILURE_TYPES).forEach(function (k) {
+      var n = failureCount[k] || 0;
+      var w = fMax === 0 ? 0 : Math.max(4, Math.round((n / fMax) * 100));
+      var meta = FAILURE_TYPES[k];
+      fHTML += '<div class="bar-row">' +
+        '<span class="bar-label">' + meta.name + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:' + meta.bar + '"></div></div>' +
+        '<span class="bar-val">' + n + '</span>' +
+      '</div>';
+    });
+    failureBars.innerHTML = fHTML;
+  }
+
+  /* ========== 列表交互 ========== */
+
+  listEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (btn) {
+      var id = btn.dataset.id;
+      if (btn.dataset.act === 'edit') openForm(id);
+      else requestDelete(id);
+      return;
+    }
+    if (e.target.closest('.detail')) return; // 详情区域内的点击不收起
+    var card = e.target.closest('.card');
+    if (card) {
+      state.expandedId = state.expandedId === card.dataset.id ? null : card.dataset.id;
+      render();
+    }
+  });
+
+  searchInput.addEventListener('input', function () {
+    state.search = searchInput.value;
+    render();
+  });
+
+  subjectSel.addEventListener('change', function () {
+    state.subject = subjectSel.value;
+    render();
+  });
+
+  chipsEl.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    state.failure = chip.dataset.value;
+    setChipActive();
+    render();
+  });
+
+  /* ========== 今日待复习事件 ========== */
+
+  reviewBody.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var id = btn.dataset.id;
+    if (btn.dataset.act === 'show-review') {
+      reviewOpenMap[id] = true;
+      renderReview();
+    } else if (btn.dataset.act === 'review-right') {
+      handleReviewAction(id, true);
+    } else if (btn.dataset.act === 'review-wrong') {
+      handleReviewAction(id, false);
+    }
+  });
+
+  function handleReviewAction(id, passed) {
+    var it = null;
+    state.items.forEach(function (x) { if (x.id === id) it = x; });
+    if (!it) return;
+    if (passed) {
+      // 做对了：stage+1（上限 5），按新 stage 从今天算下次复习
+      var newStage = Math.min((it.stage || 0) + 1, INTERVALS.length - 1);
+      it.stage = newStage;
+      it.nextReview = nextReviewForStage(newStage);
+      toast('stage +1 → 第' + newStage + '阶段');
+    } else {
+      // 又错了：stage 归零，下次明天
+      it.stage = 0;
+      it.nextReview = initNextReview();
+      toast('stage 归零，明天再来');
+    }
+    delete reviewOpenMap[id];
+    saveItems();
+    render();
+  }
+
+  /* ========== 考前冲刺 ========== */
+
+  var SPRINT_KEY = 'quench.v1.sprint';
+  var SPRINT_DAY_CAP = 15;
+
+  function loadSprint() {
+    var clean = { examDate: '', done: {} };
+    try {
+      var raw = localStorage.getItem(SPRINT_KEY);
+      if (!raw) return clean;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return clean;
+      if (typeof saved.examDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(saved.examDate)) {
+        clean.examDate = saved.examDate;
+      }
+      if (saved.done && typeof saved.done === 'object') {
+        Object.keys(saved.done).forEach(function (d) {
+          var inner = saved.done[d];
+          if (!inner || typeof inner !== 'object') return;
+          var bucket = {};
+          Object.keys(inner).forEach(function (k) { if (inner[k]) bucket[k] = true; });
+          if (Object.keys(bucket).length) clean.done[d] = bucket;
+        });
+      }
+      return clean;
+    } catch (e) { return clean; }
+  }
+
+  var sprint = loadSprint();
+  var sprintOpenMap = {};     // 高危错题展开状态（仅本次会话）
+  var sprintFormulaReveal = {}; // 冲刺区公式展开状态（仅本次会话）
+
+  function saveSprint() {
+    localStorage.setItem(SPRINT_KEY, JSON.stringify(sprint));
+  }
+
+  function daysBetween(fromStr, toStr) {
+    var a = fromStr.split('-').map(Number);
+    var b = toStr.split('-').map(Number);
+    return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+
+  function weekdayCN(dateStr) {
+    var p = dateStr.split('-').map(Number);
+    return '周' + '日一二三四五六'.charAt(new Date(p[0], p[1] - 1, p[2]).getDay());
+  }
+
+  function getUnmasteredMistakes() {
+    return state.items.filter(function (it) {
+      if (it.status !== 'active') return false;
+      return (it.stage || 0) < 5;
+    });
+  }
+
+  function getWeakType(unmastered) {
+    // 未掌握错题中出现次数最多的失效类型；并列时按固定顺序取先者
+    var count = {};
+    unmastered.forEach(function (it) {
+      if (FAILURE_TYPES.hasOwnProperty(it.failureType)) {
+        count[it.failureType] = (count[it.failureType] || 0) + 1;
+      }
+    });
+    var best = null, bestN = 0;
+    Object.keys(FAILURE_TYPES).forEach(function (k) {
+      if ((count[k] || 0) > bestN) { best = k; bestN = count[k]; }
+    });
+    return best;
+  }
+
+  function mistakeRiskScore(it, today, weakType) {
+    var score;
+    if (!it.nextReview) score = 9000;                        // 未排复习视为今天到期
+    else if (it.nextReview < today) score = 10000 + daysBetween(it.nextReview, today) * 10; // 已逾期，越久越危
+    else if (it.nextReview === today) score = 9000;          // 今日到期
+    else score = 8000 - daysBetween(today, it.nextReview);   // 越近到期分越高
+    if (weakType && it.failureType === weakType) score += 100;
+    score += (5 - Math.min(it.stage || 0, 5)) * 10;          // 阶段越低越危
+    return score;
+  }
+
+  function getUnmasteredFormulas() {
+    // 待重默优先（按 retry 顺序），其余未掌握按固定公式顺序
+    var ordered = [];
+    formulaState.retry.forEach(function (id) {
+      if (formulaById(id) && formulaState.mastered.indexOf(id) === -1) ordered.push(id);
+    });
+    FORMULAS.forEach(function (fm) {
+      if (formulaState.mastered.indexOf(fm.id) === -1 && ordered.indexOf(fm.id) === -1) ordered.push(fm.id);
+    });
+    return ordered;
+  }
+
+  function buildSprintPlan() {
+    var today = todayStr();
+    var unmastered = getUnmasteredMistakes();
+    var weak = getWeakType(unmastered);
+    var empty = { dates: [], entries: [], weak: weak, unmastered: unmastered };
+    if (!sprint.examDate) return empty;
+    var diff = daysBetween(today, sprint.examDate);
+    if (diff <= 0) return empty;
+
+    var dates = [];
+    for (var i = 0; i < diff; i++) dates.push(addDays(today, i));
+
+    // 池：未掌握错题（按风险降序）→ 未掌握公式（待重默优先）
+    var pool = unmastered.map(function (it) {
+      return { kind: 'mistake', key: it.id, score: mistakeRiskScore(it, today, weak), ref: it };
+    });
+    getUnmasteredFormulas().forEach(function (id, idx) {
+      var inRetry = formulaState.retry.indexOf(id) !== -1;
+      pool.push({ kind: 'formula', key: id, score: (inRetry ? 4000 : 2000) + (1000 - idx), ref: formulaById(id) });
+    });
+    pool.sort(function (a, b) { return b.score - a.score; });
+
+    // 配额：权重逐日递增（越接近考试越密），四舍五入补齐总量，单日上限 15
+    var n = pool.length;
+    var d = dates.length;
+    var quotas = new Array(d);
+    var sumW = d * (d + 1) / 2;
+    var fracs = [];
+    var assigned = 0;
+    for (var w = 0; w < d; w++) {
+      var raw = n * (w + 1) / sumW;
+      quotas[w] = Math.floor(raw);
+      fracs.push({ idx: w, frac: raw - quotas[w] });
+      assigned += quotas[w];
+    }
+    fracs.sort(function (a, b) { return b.frac - a.frac; });
+    for (var r = 0; r < fracs.length && assigned < n; r++, assigned++) quotas[fracs[r].idx]++;
+
+    var overflow = 0;
+    for (var c = 0; c < d; c++) {
+      if (quotas[c] > SPRINT_DAY_CAP) { overflow += quotas[c] - SPRINT_DAY_CAP; quotas[c] = SPRINT_DAY_CAP; }
+    }
+    for (var c2 = 0; c2 < d && overflow > 0; c2++) {
+      if (quotas[c2] < SPRINT_DAY_CAP) {
+        var add = Math.min(SPRINT_DAY_CAP - quotas[c2], overflow);
+        quotas[c2] += add;
+        overflow -= add;
+      }
+    }
+    if (overflow > 0) quotas[d - 1] += overflow; // 容量实在不够时保覆盖不遗漏
+
+    // 顺序填充：风险高的落在靠前的天
+    var cursor = 0;
+    var entries = [];
+    for (var di = 0; di < d; di++) {
+      for (var k = 0; k < quotas[di] && cursor < n; k++, cursor++) {
+        entries.push({ date: dates[di], kind: pool[cursor].kind, key: pool[cursor].key, ref: pool[cursor].ref });
+      }
+    }
+    while (cursor < n) {
+      entries.push({ date: dates[d - 1], kind: pool[cursor].kind, key: pool[cursor].key, ref: pool[cursor].ref });
+      cursor++;
+    }
+    return { dates: dates, entries: entries, weak: weak, unmastered: unmastered };
+  }
+
+  var sprintSetup = $('#sprintSetup');
+  var sprintDateInput = $('#sprintDateInput');
+  var sprintActive = $('#sprintActive');
+  var sprintHeadActions = $('#sprintHeadActions');
+  var sprintDateEdit = $('#sprintDateEdit');
+  var sprintClearBtn = $('#sprintClearBtn');
+  var sprintDiagDays = $('#sprintDiagDays');
+  var sprintDiagDue = $('#sprintDiagDue');
+  var sprintDiagWeak = $('#sprintDiagWeak');
+  var sprintDiagFormulas = $('#sprintDiagFormulas');
+  var sprintEmpty = $('#sprintEmpty');
+  var sprintBody = $('#sprintBody');
+  var sprintRiskList = $('#sprintRiskList');
+  var sprintRiskMeta = $('#sprintRiskMeta');
+  var sprintFormulaList = $('#sprintFormulaList');
+  var sprintFormulaMeta = $('#sprintFormulaMeta');
+  var sprintPlanGrid = $('#sprintPlanGrid');
+  var sprintPlanNote = $('#sprintPlanNote');
+
+  function sprintMistakeHTML(it, open) {
+    var t = FAILURE_TYPES[it.failureType] || { name: it.failureType || '未分类', desc: '', cls: 'tag-wear' };
+    var overdue = isOverdue(it, todayStr());
+    var dateHTML;
+    if (!it.nextReview) dateHTML = '未排复习';
+    else if (overdue) dateHTML = '已逾期 · 应于 ' + prettyDate(it.nextReview);
+    else dateHTML = prettyDate(it.nextReview) + ' 复习';
+    var cls = 'sprint-mistake' + (open ? ' open' : '');
+    return '<div class="' + cls + '" data-id="' + esc(it.id) + '">' +
+      '<div class="sprint-item-head">' +
+        '<span class="subject-chip">' + esc(it.subject) + '</span>' +
+        '<span class="tag ' + t.cls + '">' + t.name + '</span>' +
+        '<span class="sprint-risk-date' + (overdue ? ' overdue' : '') + '">' + dateHTML + '</span>' +
+      '</div>' +
+      '<p class="sprint-question">' + esc(it.question) + '</p>' +
+      (open
+        ? '<div class="sprint-answer">' +
+            '<div class="detail-block"><h4>我的错误</h4><p>' + (esc(it.myError) || '—') + '</p></div>' +
+            '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(it.correct) || '—') + '</p></div>' +
+            '<div class="review-actions">' +
+              '<button type="button" class="btn btn-ghost" data-act="review-wrong" data-id="' + esc(it.id) + '">又错了</button>' +
+              '<button type="button" class="btn btn-primary" data-act="review-right" data-id="' + esc(it.id) + '">做对了</button>' +
+            '</div>' +
+          '</div>'
+        : '<button type="button" class="review-toggle" data-act="show-sprint" data-id="' + esc(it.id) + '">显示答案</button>'
+      ) +
+    '</div>';
+  }
+
+  function sprintFormulaHTML(fm) {
+    var revealed = !!sprintFormulaReveal[fm.id];
+    var inRetry = formulaState.retry.indexOf(fm.id) !== -1;
+    return '<div class="sprint-formula" data-fid="' + esc(fm.id) + '">' +
+      '<div class="sprint-formula-head"><b>' + esc(fm.name) + '</b>' +
+        (inRetry ? '<span class="sprint-flag">待重默</span>' : '') +
+      '</div>' +
+      '<p class="sprint-formula-hint">' + esc(fm.hint) + '</p>' +
+      (revealed
+        ? '<div class="sprint-formula-body"><p>' + esc(fm.formula) + '</p>' +
+            (fm.symbols ? '<span>符号说明：' + esc(fm.symbols) + '</span>' : '') +
+          '</div>'
+        : '') +
+      '<div class="sprint-formula-actions">' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-sact="f-reveal">' + (revealed ? '收起公式' : '看公式') + '</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" data-sact="f-remembered">记得了</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-sact="f-forgot">没记得</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderSprint() {
+    sprintDateInput.min = todayStr();
+    sprintDateEdit.min = todayStr();
+
+    var hasDate = !!sprint.examDate;
+    sprintSetup.hidden = hasDate;
+    sprintActive.hidden = !hasDate;
+    sprintHeadActions.hidden = !hasDate;
+    if (!hasDate) {
+      sprintDateInput.value = sprint.examDate || '';
+      return;
+    }
+    sprintDateEdit.value = sprint.examDate;
+
+    var today = todayStr();
+    var diff = daysBetween(today, sprint.examDate);
+    var plan = buildSprintPlan();
+    var unmastered = plan.unmastered;
+    var unmasteredFormulas = getUnmasteredFormulas();
+
+    // 一屏诊断
+    sprintDiagDays.textContent = diff > 0 ? diff + ' 天' : (diff === 0 ? '今天' : '已过');
+    sprintDiagDue.textContent = getDueItems().length;
+    sprintDiagWeak.textContent = plan.weak ? FAILURE_TYPES[plan.weak].name : '—';
+    sprintDiagFormulas.textContent = unmasteredFormulas.length;
+
+    var noItems = unmastered.length === 0 && unmasteredFormulas.length === 0;
+    sprintEmpty.hidden = !noItems;
+    sprintBody.hidden = noItems;
+    if (noItems) return;
+
+    // 高危错题：按风险降序
+    var sorted = unmastered.slice().sort(function (a, b) {
+      return mistakeRiskScore(b, today, plan.weak) - mistakeRiskScore(a, today, plan.weak);
+    });
+    var ids = {};
+    sorted.forEach(function (it) { ids[it.id] = true; });
+    Object.keys(sprintOpenMap).forEach(function (k) { if (!ids[k]) delete sprintOpenMap[k]; });
+    sprintRiskMeta.textContent = '共 ' + sorted.length + ' 道未掌握';
+    sprintRiskList.innerHTML = sorted.map(function (it) {
+      return sprintMistakeHTML(it, !!sprintOpenMap[it.id]);
+    }).join('');
+
+    // 必背公式
+    sprintFormulaMeta.textContent = '还剩 ' + unmasteredFormulas.length + ' 条';
+    sprintFormulaList.innerHTML = unmasteredFormulas.map(function (id) {
+      return sprintFormulaHTML(formulaById(id));
+    }).join('');
+
+    // 逐日计划
+    if (plan.dates.length === 0) {
+      sprintPlanGrid.innerHTML = '';
+      sprintPlanNote.hidden = false;
+      sprintPlanNote.textContent = diff === 0
+        ? '考试就在今天，直接按高危错题顺序过一遍。'
+        : '考试日期已过，可在右上角修改日期重新规划。';
+      return;
+    }
+    sprintPlanNote.hidden = true;
+    var byDate = {};
+    plan.entries.forEach(function (en) {
+      if (!byDate[en.date]) byDate[en.date] = [];
+      byDate[en.date].push(en);
+    });
+    sprintPlanGrid.innerHTML = plan.dates.map(function (date) {
+      var dayEntries = byDate[date] || [];
+      var items = dayEntries.map(function (en) {
+        var done = !!(sprint.done[date] && sprint.done[date][en.key]);
+        var text, tagCls, tagName;
+        if (en.kind === 'mistake') {
+          var t = FAILURE_TYPES[en.ref.failureType] || { name: en.ref.failureType || '未分类', cls: 'tag-wear' };
+          text = en.ref.question;
+          tagCls = t.cls;
+          tagName = t.name;
+        } else {
+          text = en.ref.name;
+          tagCls = '';
+          tagName = '公式';
+        }
+        return '<label class="sprint-plan-item' + (done ? ' done' : '') + '">' +
+          '<input type="checkbox" data-pdate="' + esc(date) + '" data-pkey="' + esc(en.key) + '"' + (done ? ' checked' : '') + '>' +
+          '<span class="sprint-plan-text">' + esc(text) + '</span>' +
+          '<span class="tag ' + tagCls + '">' + esc(tagName) + '</span>' +
+        '</label>';
+      }).join('');
+      var headText = (date === today ? '今天 · ' : '') + prettyDate(date) + ' · ' + weekdayCN(date);
+      return '<div class="sprint-day-card">' +
+        '<div class="sprint-day-head"><b>' + esc(headText) + '</b><span>' + dayEntries.length + ' 项</span></div>' +
+        '<div class="sprint-day-body">' + (items || '<p class="sprint-day-rest">休整</p>') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function setExamDate(value) {
+    var v = String(value || '').trim();
+    if (!v) { toast('请先选择考试日期'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast('日期格式不正确'); return; }
+    if (daysBetween(todayStr(), v) < 0) { toast('考试日期不能早于今天'); return; }
+    sprint.examDate = v;
+    saveSprint();
+    renderSprint();
+    toast('冲刺计划已更新');
+  }
+
+  sprintSetup.addEventListener('submit', function (e) {
+    e.preventDefault();
+    setExamDate(sprintDateInput.value);
+  });
+
+  sprintDateEdit.addEventListener('change', function () {
+    setExamDate(sprintDateEdit.value);
+  });
+
+  sprintClearBtn.addEventListener('click', function () {
+    sprint = { examDate: '', done: {} };
+    sprintOpenMap = {};
+    sprintFormulaReveal = {};
+    saveSprint();
+    renderSprint();
+    toast('已清除冲刺计划');
+  });
+
+  sprintRiskList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    var id = btn.dataset.id;
+    if (btn.dataset.act === 'show-sprint') {
+      sprintOpenMap[id] = true;
+      renderSprint();
+    } else if (btn.dataset.act === 'review-right' || btn.dataset.act === 'review-wrong') {
+      delete sprintOpenMap[id];
+      handleReviewAction(id, btn.dataset.act === 'review-right');
+    }
+  });
+
+  function markFormula(id, remembered) {
+    var fm = formulaById(id);
+    if (!fm) return;
+    if (remembered) {
+      if (formulaState.mastered.indexOf(id) === -1) formulaState.mastered.push(id);
+      formulaState.retry = formulaState.retry.filter(function (x) { return x !== id; });
+      formulaState.queue = formulaState.queue.filter(function (x) { return x !== id; });
+      formulaJustCompleted = formulaState.mastered.length === FORMULAS.length;
+      toast('已掌握：' + fm.name);
+    } else {
+      if (formulaState.retry.indexOf(id) === -1) formulaState.retry.push(id);
+      formulaState.queue = formulaState.queue.filter(function (x) { return x !== id; });
+      formulaState.queue.push(id);
+      formulaJustCompleted = false;
+      toast('已加入待重默，稍后再试');
+    }
+    saveFormulaState();
+    renderFormula();
+    renderSprint();
+  }
+
+  sprintFormulaList.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-sact]');
+    if (!btn) return;
+    var wrap = btn.closest('.sprint-formula');
+    if (!wrap) return;
+    var id = wrap.dataset.fid;
+    if (!formulaById(id)) return;
+    var act = btn.dataset.sact;
+    if (act === 'f-reveal') {
+      sprintFormulaReveal[id] = !sprintFormulaReveal[id];
+      renderSprint();
+    } else if (act === 'f-remembered') {
+      markFormula(id, true);
+    } else if (act === 'f-forgot') {
+      markFormula(id, false);
+    }
+  });
+
+  sprintPlanGrid.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb || cb.type !== 'checkbox') return;
+    var date = cb.dataset.pdate, key = cb.dataset.pkey;
+    if (!date || !key) return;
+    if (!sprint.done[date]) sprint.done[date] = {};
+    if (cb.checked) sprint.done[date][key] = true;
+    else delete sprint.done[date][key];
+    if (Object.keys(sprint.done[date]).length === 0) delete sprint.done[date];
+    cb.closest('.sprint-plan-item').classList.toggle('done', cb.checked);
+    saveSprint();
+  });
+
+  $('#clearFilterBtn').addEventListener('click', function () {
+    state.search = '';
+    state.subject = 'all';
+    state.failure = 'all';
+    searchInput.value = '';
+    setChipActive();
+    render();
+  });
+
+  /* ========== 新增 / 编辑 ========== */
+
+  function syncTypeOptions() {
+    formEl.querySelectorAll('.type-option').forEach(function (label) {
+      label.classList.toggle('checked', label.querySelector('input').checked);
+    });
+  }
+
+  function openForm(id) {
+    state.editingId = id;
+    if (id) {
+      var it = null;
+      state.items.forEach(function (x) { if (x.id === id) it = x; });
+      if (!it) return;
+      formTitle.textContent = '编辑错题';
+      f.subject.value = it.subject || '';
+      f.chapter.value = it.chapter || '';
+      f.question.value = it.question || '';
+      f.myError.value = it.myError || '';
+      f.correct.value = it.correct || '';
+      f.reason.value = it.reason || '';
+      formEl.querySelectorAll('input[name="failureType"]').forEach(function (r) {
+        r.checked = r.value === it.failureType;
+      });
+    } else {
+      formTitle.textContent = '新增错题';
+      formEl.reset();
+    }
+    syncTypeOptions();
+    formBackdrop.hidden = false;
+    f.subject.focus();
+  }
+
+  function closeForm() {
+    formBackdrop.hidden = true;
+    state.editingId = null;
+  }
+
+  $('#addBtn').addEventListener('click', function () { openForm(null); });
+  $('#emptyAddBtn').addEventListener('click', function () { openForm(null); });
+  $('#formCancelBtn').addEventListener('click', closeForm);
+  formBackdrop.addEventListener('click', function (e) {
+    if (e.target === formBackdrop) closeForm();
+  });
+  formEl.addEventListener('change', function (e) {
+    if (e.target && e.target.name === 'failureType') syncTypeOptions();
+  });
+
+  formEl.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var checked = formEl.querySelector('input[name="failureType"]:checked');
+    if (!checked) return;
+    var data = {
+      subject: f.subject.value.trim(),
+      chapter: f.chapter.value.trim(),
+      question: f.question.value.trim(),
+      myError: f.myError.value.trim(),
+      correct: f.correct.value.trim(),
+      reason: f.reason.value.trim(),
+      failureType: checked.value
+    };
+    if (state.editingId) {
+      state.items.forEach(function (it) {
+        if (it.id === state.editingId) Object.assign(it, data);
+      });
+      toast('已保存修改');
+    } else {
+      state.items.unshift({
+        id: uid(),
+        subject: data.subject,
+        chapter: data.chapter,
+        question: data.question,
+        myError: data.myError,
+        correct: data.correct,
+        failureType: data.failureType,
+        reason: data.reason,
+        createdAt: new Date().toISOString(),
+        stage: 0,
+        nextReview: initNextReview(),
+        status: 'active'
+      });
+      state.expandedId = null;
+      toast('已新增错题');
+    }
+    saveItems();
+    closeForm();
+    render();
+  });
+
+  /* ========== 删除（二次确认） ========== */
+
+  function requestDelete(id) {
+    var it = null;
+    state.items.forEach(function (x) { if (x.id === id) it = x; });
+    if (!it) return;
+    state.pendingDeleteId = id;
+    delPreview.textContent = it.question || '（无题目内容）';
+    delBackdrop.hidden = false;
+    $('#delCancelBtn').focus();
+  }
+
+  function closeDelete() {
+    delBackdrop.hidden = true;
+    state.pendingDeleteId = null;
+  }
+
+  $('#delCancelBtn').addEventListener('click', closeDelete);
+  delBackdrop.addEventListener('click', function (e) {
+    if (e.target === delBackdrop) closeDelete();
+  });
+  $('#delConfirmBtn').addEventListener('click', function () {
+    if (!state.pendingDeleteId) return;
+    var delId = state.pendingDeleteId;
+    state.items = state.items.filter(function (x) { return x.id !== delId; });
+    if (state.expandedId === delId) state.expandedId = null;
+    saveItems();
+    closeDelete();
+    render();
+    toast('已删除');
+  });
+
+  /* ========== 其他 ========== */
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (!formBackdrop.hidden) closeForm();
+      if (!delBackdrop.hidden) closeDelete();
+    }
+  });
+
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  saveFormulaState();
+  renderFormula();
+  render();
+})();
+</script>
+</body>
+</html>
