@@ -463,6 +463,37 @@ h1 .hl{color:var(--blue-deep);}
 .sprint-empty h3{font-size:15px;font-weight:600;color:var(--blue-deep);}
 .sprint-empty p{margin-top:6px;font-size:13px;color:var(--text-2);}
 
+/* ========== 失效模式雷达 ========== */
+.radar-group{margin-top:20px;}
+.radar-box svg{display:block;width:100%;max-width:380px;margin:0 auto;height:auto;}
+.radar-diag{margin-top:4px;font-size:13px;color:var(--text-2);text-align:center;}
+
+/* ========== 数据备份 ========== */
+.backup-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+.import-hint{font-size:13px;color:var(--text-2);line-height:1.7;overflow-wrap:anywhere;}
+
+/* ========== 题目图片 ========== */
+.card-thumb{
+  display:block;width:100%;max-height:160px;object-fit:cover;
+  margin-top:10px;border:1px solid var(--border);border-radius:8px;
+  cursor:zoom-in;background:var(--bg);
+}
+.card.open .card-thumb{max-height:340px;object-fit:contain;}
+.img-preview img{
+  display:block;max-width:100%;max-height:220px;
+  border:1px solid var(--border);border-radius:8px;background:var(--bg);
+}
+.img-actions{display:flex;gap:8px;margin-top:8px;}
+.img-error{margin-top:8px;font-size:12px;color:var(--danger);}
+
+/* ========== 图片放大 ========== */
+.lightbox{text-align:center;}
+.lightbox img{
+  display:block;max-width:100%;max-height:76vh;margin:0 auto;
+  border:1px solid var(--border);border-radius:8px;background:#fff;
+}
+.lightbox .btn{margin-top:12px;}
+
 /* ========== 移动端 ========== */
 @media (max-width:560px){
   .wrap{padding:24px 16px 48px;}
@@ -509,6 +540,11 @@ h1 .hl{color:var(--blue-deep);}
   .sprint-formula-actions{flex-direction:column;}
   .sprint-formula-actions .btn{width:100%;}
   .sprint-plan-grid{grid-template-columns:1fr;}
+  .radar-diag{font-size:12px;}
+  .card.open .card-thumb{max-height:240px;}
+  .lightbox img{max-height:64vh;}
+  .backup-actions{flex:1 1 100%;}
+  .backup-actions .btn{flex:1;}
 }
 </style>
 </head>
@@ -715,6 +751,26 @@ h1 .hl{color:var(--blue-deep);}
         </div>
       </div>
     </div>
+    <div class="stat-group radar-group">
+      <h4>失效模式雷达</h4>
+      <div class="radar-box" id="radarBox"></div>
+      <p class="radar-diag" id="radarDiag"></p>
+    </div>
+  </section>
+
+  <!-- ========== 数据备份 ========== -->
+  <section class="tool-section" id="backupSection" aria-labelledby="backupTitle">
+    <div class="tool-head">
+      <div>
+        <h2 class="tool-title" id="backupTitle">数据备份</h2>
+        <p class="tool-desc">导出全部错题（含图片与进度）为 JSON 文件；导入时可选合并或覆盖。</p>
+      </div>
+      <div class="backup-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="exportBtn">导出 JSON</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="importBtn">导入 JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+      </div>
+    </div>
   </section>
 
   <footer class="foot">数据仅保存在本机浏览器（localStorage），不会上传。</footer>
@@ -768,6 +824,21 @@ h1 .hl{color:var(--blue-deep);}
         <label class="field-label" for="fVariantAnswer">变式答案 / 解析（可选）</label>
         <textarea id="fVariantAnswer" placeholder="变式题的正确答案与解题过程"></textarea>
       </div>
+      <div class="field">
+        <span class="field-label">题目图片（可选，拍照 / 相册，自动压缩存本地）</span>
+        <input type="file" id="fImage" accept="image/*" hidden>
+        <div id="imgEmpty">
+          <button type="button" class="btn btn-ghost btn-sm" id="imgAddBtn">＋ 添加图片</button>
+        </div>
+        <div class="img-preview" id="imgPreviewWrap" hidden>
+          <img id="imgPreview" alt="题目图片预览">
+          <div class="img-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="imgReplaceBtn">更换图片</button>
+            <button type="button" class="btn btn-ghost-danger btn-sm" id="imgRemoveBtn">删除图片</button>
+          </div>
+        </div>
+        <p class="img-error" id="imgError" hidden></p>
+      </div>
       <div class="form-actions">
         <button type="button" class="btn btn-ghost" id="formCancelBtn">取消</button>
         <button type="submit" class="btn btn-primary" id="formSaveBtn">保存</button>
@@ -809,6 +880,28 @@ h1 .hl{color:var(--blue-deep);}
       <button type="button" class="btn btn-ghost-danger" id="variantWrongBtn" hidden>又错了</button>
       <button type="button" class="btn btn-primary" id="variantRightBtn" hidden>做对了</button>
     </div>
+  </div>
+</div>
+
+<!-- 导入确认弹窗 -->
+<div class="backdrop" id="importBackdrop" hidden>
+  <div class="modal modal-sm" role="dialog" aria-modal="true">
+    <h3>导入 JSON</h3>
+    <p class="del-preview" id="importInfo"></p>
+    <p class="import-hint" id="importHint"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-ghost" id="importCancelBtn">取消</button>
+      <button type="button" class="btn btn-primary" id="importMergeBtn">合并导入</button>
+      <button type="button" class="btn btn-danger" id="importOverwriteBtn">覆盖导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图片放大弹窗 -->
+<div class="backdrop" id="lightboxBackdrop" hidden>
+  <div class="modal modal-sm lightbox" role="dialog" aria-modal="true">
+    <img id="lightboxImg" alt="题目图片大图">
+    <button type="button" class="btn btn-ghost btn-sm" id="lightboxCloseBtn">关闭</button>
   </div>
 </div>
 
@@ -1398,7 +1491,11 @@ h1 .hl{color:var(--blue-deep);}
   var formulaJustCompleted = false;
 
   function saveItems() {
-    localStorage.setItem(STORE_KEY, JSON.stringify(state.items));
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state.items));
+    } catch (e) {
+      toast('保存失败：本地存储空间不足，请删除部分图片或题目后再试', 3200);
+    }
   }
 
   /* ========== DOM ========== */
@@ -1430,6 +1527,8 @@ h1 .hl{color:var(--blue-deep);}
   var statSteel = $('#statSteel');
   var subjectBars = $('#subjectBars');
   var failureBars = $('#failureBars');
+  var radarBox = $('#radarBox');
+  var radarDiag = $('#radarDiag');
 
   var formulaCard = $('#formulaCard');
   var formulaKicker = $('#formulaKicker');
@@ -1486,6 +1585,20 @@ h1 .hl{color:var(--blue-deep);}
   var variantRightBtn = $('#variantRightBtn');
   var variantWrongBtn = $('#variantWrongBtn');
   var variantCloseBtn = $('#variantCloseBtn');
+
+  var exportBtn = $('#exportBtn');
+  var importBtn = $('#importBtn');
+  var importFileInput = $('#importFile');
+  var importBackdrop = $('#importBackdrop');
+  var importInfo = $('#importInfo');
+  var importHint = $('#importHint');
+  var lightboxBackdrop = $('#lightboxBackdrop');
+  var lightboxImg = $('#lightboxImg');
+  var fImageInput = $('#fImage');
+  var imgEmpty = $('#imgEmpty');
+  var imgPreviewWrap = $('#imgPreviewWrap');
+  var imgPreview = $('#imgPreview');
+  var imgError = $('#imgError');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -1684,6 +1797,9 @@ h1 .hl{color:var(--blue-deep);}
         '<span class="' + infoClass + '">' + infoContent + '</span>' +
       '</div>' +
       '<p class="question">' + esc(item.question) + '</p>' +
+      (item.image
+        ? '<img class="card-thumb" src="' + esc(item.image) + '" alt="题目图片" loading="lazy" data-act="img" data-id="' + esc(item.id) + '">'
+        : '') +
       '<div class="detail">' +
         '<div class="detail-block"><h4>我的错误</h4><p>' + (esc(item.myError) || '—') + '</p></div>' +
         '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(item.correct) || '—') + '</p></div>' +
@@ -1860,6 +1976,82 @@ h1 .hl{color:var(--blue-deep);}
       '</div>';
     });
     failureBars.innerHTML = fHTML;
+    renderRadar();
+  }
+
+  /* ========== 失效模式雷达（纯 SVG） ========== */
+
+  function renderRadar() {
+    var keys = Object.keys(FAILURE_TYPES); // fracture / deformation / wear / corrosion
+    var count = {};
+    keys.forEach(function (k) { count[k] = 0; });
+    state.items.forEach(function (it) {
+      if (count.hasOwnProperty(it.failureType)) count[it.failureType]++;
+    });
+    var max = 0;
+    keys.forEach(function (k) { if (count[k] > max) max = count[k]; });
+
+    var cx = 140, cy = 104, R = 72;
+    function angleAt(i) { return -Math.PI / 2 + i * (Math.PI / 2); }
+    function ptAt(i, r) {
+      var a = angleAt(i);
+      return (cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1);
+    }
+    function ringPts(r) {
+      var p = [];
+      for (var i = 0; i < 4; i++) p.push(ptAt(i, r));
+      return p.join(' ');
+    }
+
+    var svg = '<svg viewBox="0 0 280 212" preserveAspectRatio="xMidYMid meet" role="img" aria-label="失效模式雷达图">';
+    var g;
+    for (g = 1; g <= 4; g++) {
+      svg += '<polygon points="' + ringPts(R * g / 4) + '" fill="none" stroke="#E3E7EB" stroke-width="1"/>';
+    }
+    for (g = 0; g < 4; g++) {
+      svg += '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + R * Math.cos(angleAt(g))).toFixed(1) +
+        '" y2="' + (cy + R * Math.sin(angleAt(g))).toFixed(1) + '" stroke="#E3E7EB" stroke-width="1"/>';
+    }
+
+    var pts = [];
+    for (var i = 0; i < 4; i++) {
+      pts.push(ptAt(i, max > 0 ? (count[keys[i]] / max) * R : 0));
+    }
+    svg += '<polygon points="' + pts.join(' ') + '" fill="rgba(74,110,150,.16)" stroke="#4A6E96" stroke-width="1.5" stroke-linejoin="round"/>';
+
+    // 最弱轴 = 数量最多的一轴（并列按固定顺序取先者）
+    var weakKey = null;
+    if (max > 0) {
+      for (var w = 0; w < 4; w++) {
+        if (count[keys[w]] === max) { weakKey = keys[w]; break; }
+      }
+    }
+
+    for (var j = 0; j < 4; j++) {
+      var k2 = keys[j];
+      var r2 = max > 0 ? (count[k2] / max) * R : 0;
+      var vx = cx + r2 * Math.cos(angleAt(j));
+      var vy = cy + r2 * Math.sin(angleAt(j));
+      var isWeak = k2 === weakKey;
+      svg += '<circle cx="' + vx.toFixed(1) + '" cy="' + vy.toFixed(1) + '" r="' + (isWeak ? 4 : 2.5) +
+        '" fill="' + (isWeak ? FAILURE_TYPES[k2].color : '#4A6E96') + '"/>';
+      var lx, ly, anchor;
+      if (j === 0) { lx = cx; ly = cy - R - 12; anchor = 'middle'; }
+      else if (j === 1) { lx = cx + R + 12; ly = cy + 4; anchor = 'start'; }
+      else if (j === 2) { lx = cx; ly = cy + R + 18; anchor = 'middle'; }
+      else { lx = cx - R - 12; ly = cy + 4; anchor = 'end'; }
+      svg += '<text x="' + lx + '" y="' + ly + '" text-anchor="' + anchor + '" font-size="12" fill="' +
+        (isWeak ? FAILURE_TYPES[k2].color : '#68727E') + '"' + (isWeak ? ' font-weight="600"' : '') + '>' +
+        FAILURE_TYPES[k2].name + ' ' + count[k2] + '</text>';
+    }
+    svg += '</svg>';
+
+    radarBox.innerHTML = svg;
+    if (!state.items.length || max === 0) {
+      radarDiag.textContent = '暂无失效数据，录入错题后给出诊断。';
+    } else {
+      radarDiag.textContent = '你最常断在：' + FAILURE_TYPES[weakKey].name + '（' + max + ' 题）';
+    }
   }
 
   /* ========== 列表交互 ========== */
@@ -1870,6 +2062,7 @@ h1 .hl{color:var(--blue-deep);}
       var id = btn.dataset.id;
       if (btn.dataset.act === 'edit') openForm(id);
       else if (btn.dataset.act === 'variant') openVariant(id);
+      else if (btn.dataset.act === 'img') openLightbox(id);
       else requestDelete(id);
       return;
     }
@@ -2473,13 +2666,16 @@ h1 .hl{color:var(--blue-deep);}
       var variant = getVariant(it);
       f.variantQuestion.value = variant ? variant.question : '';
       f.variantAnswer.value = variant ? (variant.answer || '') : '';
+      pendingImage = (typeof it.image === 'string' && it.image) ? it.image : null;
       formEl.querySelectorAll('input[name="failureType"]').forEach(function (r) {
         r.checked = r.value === it.failureType;
       });
     } else {
       formTitle.textContent = '新增错题';
       formEl.reset();
+      pendingImage = null;
     }
+    renderImgPreview();
     syncTypeOptions();
     formBackdrop.hidden = false;
     f.subject.focus();
@@ -2513,15 +2709,19 @@ h1 .hl{color:var(--blue-deep);}
       reason: f.reason.value.trim(),
       variantQuestion: f.variantQuestion.value.trim(),
       variantAnswer: f.variantAnswer.value.trim(),
-      failureType: checked.value
+      failureType: checked.value,
+      image: pendingImage
     };
     if (state.editingId) {
       state.items.forEach(function (it) {
-        if (it.id === state.editingId) Object.assign(it, data);
+        if (it.id === state.editingId) {
+          Object.assign(it, data);
+          if (!it.image) delete it.image;
+        }
       });
       toast('已保存修改');
     } else {
-      state.items.unshift({
+      var newItem = {
         id: uid(),
         subject: data.subject,
         chapter: data.chapter,
@@ -2538,7 +2738,9 @@ h1 .hl{color:var(--blue-deep);}
         streak: 0,
         mastered: false,
         status: 'active'
-      });
+      };
+      if (pendingImage) newItem.image = pendingImage;
+      state.items.unshift(newItem);
       state.expandedId = null;
       toast('已新增错题');
     }
@@ -2546,6 +2748,248 @@ h1 .hl{color:var(--blue-deep);}
     closeForm();
     render();
   });
+
+  /* ========== 题目图片（压缩存本地，不做 OCR） ========== */
+
+  var pendingImage = null;          // 表单中待保存的图片（dataURL）
+  var IMG_LIMIT_CHARS = 700 * 1024; // 单张图片 base64 上限（约 500KB 原图）
+  var IMG_STEPS = [
+    { max: 1280, q: 0.72 },
+    { max: 960,  q: 0.6 },
+    { max: 720,  q: 0.5 },
+    { max: 560,  q: 0.42 },
+    { max: 420,  q: 0.36 }
+  ];
+
+  function renderImgPreview() {
+    imgError.hidden = true;
+    if (pendingImage) {
+      imgPreview.src = pendingImage;
+      imgPreviewWrap.hidden = false;
+      imgEmpty.hidden = true;
+    } else {
+      imgPreview.removeAttribute('src');
+      imgPreviewWrap.hidden = true;
+      imgEmpty.hidden = false;
+    }
+  }
+
+  function showImgError(msg) {
+    imgError.textContent = msg;
+    imgError.hidden = false;
+  }
+
+  function pickImageFile() {
+    var file = fImageInput.files && fImageInput.files[0];
+    fImageInput.value = ''; // 允许重复选择同一文件
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { showImgError('请选择图片文件（JPG / PNG 等常见格式）'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () { compressChosenImage(img); };
+      img.onerror = function () { showImgError('图片读取失败，请换一张 JPG / PNG 图片'); };
+      img.src = String(reader.result);
+    };
+    reader.onerror = function () { showImgError('图片读取失败，请重试'); };
+    reader.readAsDataURL(file);
+  }
+
+  function compressChosenImage(img) {
+    var w = img.naturalWidth || img.width;
+    var h = img.naturalHeight || img.height;
+    if (!w || !h) { showImgError('图片读取失败，请换一张图片'); return; }
+    var canvas = document.createElement('canvas');
+    var ctx = canvas.getContext('2d');
+    var dataURL = '';
+    for (var i = 0; i < IMG_STEPS.length; i++) {
+      var step = IMG_STEPS[i];
+      var scale = Math.min(1, step.max / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * scale));
+      var ch = Math.max(1, Math.round(h * scale));
+      canvas.width = cw;
+      canvas.height = ch;
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(img, 0, 0, cw, ch);
+      dataURL = canvas.toDataURL('image/jpeg', step.q);
+      if (dataURL.length <= IMG_LIMIT_CHARS) {
+        pendingImage = dataURL;
+        renderImgPreview();
+        toast('图片已压缩（约 ' + Math.round(dataURL.length * 3 / 4 / 1024) + ' KB）并存入本题');
+        return;
+      }
+    }
+    showImgError('图片压缩后仍约有 ' + Math.round(dataURL.length * 3 / 4 / 1024) +
+      ' KB，超过本地存储单图上限，请换一张更小的图片');
+  }
+
+  $('#imgAddBtn').addEventListener('click', function () { fImageInput.click(); });
+  $('#imgReplaceBtn').addEventListener('click', function () { fImageInput.click(); });
+  $('#imgRemoveBtn').addEventListener('click', function () {
+    pendingImage = null;
+    renderImgPreview();
+  });
+  fImageInput.addEventListener('change', pickImageFile);
+
+  /* ========== 图片放大 ========== */
+
+  function openLightbox(id) {
+    var it = findItem(id);
+    if (!it || !it.image) return;
+    lightboxImg.src = it.image;
+    lightboxBackdrop.hidden = false;
+  }
+
+  function closeLightbox() {
+    lightboxBackdrop.hidden = true;
+    lightboxImg.removeAttribute('src');
+  }
+
+  $('#lightboxCloseBtn').addEventListener('click', closeLightbox);
+  lightboxBackdrop.addEventListener('click', function (e) {
+    if (e.target !== $('#lightboxCloseBtn')) closeLightbox();
+  });
+
+  /* ========== 数据备份：导出 / 导入 JSON ========== */
+
+  function exportJSON() {
+    var payload = {
+      app: 'quench-mistakes',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      mistakes: state.items
+    };
+    var json = JSON.stringify(payload, null, 2);
+    var blob = new Blob([json], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'quench-mistakes-' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+    var kb = Math.max(1, Math.round(blob.size / 1024));
+    var imgCount = state.items.filter(function (it) { return !!it.image; }).length;
+    toast('已导出 ' + state.items.length + ' 道错题' +
+      (imgCount ? '（含 ' + imgCount + ' 张图片，文件较大属正常）' : '') + '，约 ' + kb + ' KB', 2600);
+  }
+
+  var ITEM_TEXT_FIELDS = ['subject', 'chapter', 'question', 'myError', 'correct', 'reason',
+    'variantQuestion', 'variantAnswer', 'createdAt', 'failureType'];
+
+  function normalizeImportedItem(raw, idx) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var it = Object.assign({}, raw);
+    if (typeof it.id !== 'string' || !it.id) {
+      it.id = 'import-' + Date.now().toString(36) + '-' + idx + '-' + Math.random().toString(36).slice(2, 8);
+    }
+    ITEM_TEXT_FIELDS.forEach(function (k) {
+      if (typeof it[k] !== 'string') it[k] = it[k] == null ? '' : String(it[k]);
+    });
+    if (!it.failureType) it.failureType = 'wear';
+    if (typeof it.nextReview !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(it.nextReview)) it.nextReview = '';
+    it.stage = Math.min(5, Math.max(0, Math.floor(Number(it.stage) || 0)));
+    it.streak = Math.max(0, Math.floor(Number(it.streak) || 0));
+    it.mastered = !!it.mastered;
+    if (it.status !== 'active') it.status = 'active';
+    if (typeof it.image !== 'string' || it.image.indexOf('data:image/') !== 0) delete it.image;
+    return it;
+  }
+
+  function validateImportText(text) {
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return { error: '导入失败：不是有效的 JSON 文件' };
+    }
+    var arr = null;
+    if (Array.isArray(data)) arr = data;
+    else if (data && typeof data === 'object' && Array.isArray(data.mistakes)) arr = data.mistakes;
+    if (!arr) return { error: '导入失败：JSON 结构不对，需要包含 mistakes 数组' };
+    var items = [];
+    var imageCount = 0;
+    for (var i = 0; i < arr.length; i++) {
+      var it = normalizeImportedItem(arr[i], i);
+      if (!it) return { error: '导入失败：第 ' + (i + 1) + ' 条不是有效的错题对象' };
+      if (it.image) imageCount++;
+      items.push(it);
+    }
+    return { items: items, imageCount: imageCount };
+  }
+
+  var pendingImport = null;
+
+  function handleImportText(text) {
+    var res = validateImportText(text);
+    if (res.error) { toast(res.error, 3200); return; }
+    pendingImport = res.items;
+    importInfo.textContent = '文件包含 ' + res.items.length + ' 道错题' +
+      (res.imageCount ? '（含 ' + res.imageCount + ' 张图片）' : '') +
+      '；当前题库 ' + state.items.length + ' 道。';
+    importHint.textContent = '合并：按 id 和题干去重后并入现有题库，不覆盖已有题目；覆盖：清空现有题库后写入导入内容（不影响公式默写与冲刺进度）。';
+    importBackdrop.hidden = false;
+    $('#importCancelBtn').focus();
+  }
+
+  function doImport(mode) {
+    if (!pendingImport) { importBackdrop.hidden = true; return; }
+    var added = 0, skipped = 0;
+    if (mode === 'overwrite') {
+      state.items = pendingImport.slice();
+    } else {
+      var ids = {}, qs = {};
+      state.items.forEach(function (it) {
+        if (it.id) ids[it.id] = true;
+        var q = String(it.question || '').replace(/\s+/g, '');
+        if (q) qs[q] = true;
+      });
+      pendingImport.forEach(function (it) {
+        var q = String(it.question || '').replace(/\s+/g, '');
+        if ((it.id && ids[it.id]) || (q && qs[q])) { skipped++; return; }
+        state.items.push(it);
+        if (it.id) ids[it.id] = true;
+        if (q) qs[q] = true;
+        added++;
+      });
+    }
+    pendingImport = null;
+    importBackdrop.hidden = true;
+    state.expandedId = null;
+    saveItems();
+    render();
+    if (mode === 'overwrite') {
+      toast('已覆盖导入 ' + state.items.length + ' 道错题');
+    } else {
+      toast('合并完成：新增 ' + added + ' 道' + (skipped ? '，跳过重复 ' + skipped + ' 道' : ''), 2600);
+    }
+  }
+
+  exportBtn.addEventListener('click', exportJSON);
+  importBtn.addEventListener('click', function () { importFileInput.click(); });
+  importFileInput.addEventListener('change', function () {
+    var file = importFileInput.files && importFileInput.files[0];
+    importFileInput.value = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () { handleImportText(String(reader.result)); };
+    reader.onerror = function () { toast('文件读取失败，请重试', 2600); };
+    reader.readAsText(file);
+  });
+  $('#importCancelBtn').addEventListener('click', function () {
+    pendingImport = null;
+    importBackdrop.hidden = true;
+  });
+  importBackdrop.addEventListener('click', function (e) {
+    if (e.target === importBackdrop) {
+      pendingImport = null;
+      importBackdrop.hidden = true;
+    }
+  });
+  $('#importMergeBtn').addEventListener('click', function () { doImport('merge'); });
+  $('#importOverwriteBtn').addEventListener('click', function () { doImport('overwrite'); });
 
   /* ========== 删除（二次确认） ========== */
 
@@ -2586,15 +3030,20 @@ h1 .hl{color:var(--blue-deep);}
       if (!formBackdrop.hidden) closeForm();
       if (!delBackdrop.hidden) closeDelete();
       if (!variantBackdrop.hidden) closeVariant();
+      if (!lightboxBackdrop.hidden) closeLightbox();
+      if (!importBackdrop.hidden) {
+        pendingImport = null;
+        importBackdrop.hidden = true;
+      }
     }
   });
 
   var toastTimer = null;
-  function toast(msg) {
+  function toast(msg, ms) {
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 1800);
   }
 
   saveFormulaState();
