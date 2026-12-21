@@ -132,7 +132,16 @@ h1 .hl{color:var(--blue-deep);}
 .detail-block h4{font-size:12px;color:var(--text-3);font-weight:500;margin-bottom:2px;}
 .detail-block p{overflow-wrap:anywhere;}
 .meta{margin-top:14px;font-size:12px;color:var(--text-3);overflow-wrap:anywhere;}
-.detail-actions{margin-top:12px;display:flex;gap:10px;justify-content:flex-end;}
+.detail-actions{margin-top:12px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;}
+
+/* 掌握状态徽标 */
+.badge{
+  font-size:11px;font-weight:500;letter-spacing:.04em;white-space:nowrap;
+  border-radius:4px;padding:1px 8px;
+}
+.badge-mastered{color:#4E7D5D;background:#EBF3EE;border:1px solid #CFE3D6;}
+.badge-steel{color:#7A5A2E;background:#F7F1E3;border:1px solid #E3D3B4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);}
+.badge-steel::before{content:"";display:inline-block;width:5px;height:5px;margin-right:5px;border-radius:1px;background:#B08A45;vertical-align:1px;}
 
 /* ========== 空状态 ========== */
 .empty{
@@ -189,6 +198,17 @@ h1 .hl{color:var(--blue-deep);}
   overflow-wrap:anywhere;
 }
 .del-hint{font-size:13px;color:var(--danger);}
+
+/* ========== 变式验证 ========== */
+.variant-meta{font-size:12px;color:var(--text-3);margin:-8px 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.variant-stem{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 15px;}
+.variant-stem h4{font-size:12px;color:var(--text-3);font-weight:500;margin-bottom:6px;letter-spacing:.04em;}
+.variant-stem p{overflow-wrap:anywhere;}
+.variant-answer{margin-top:14px;padding:13px 15px;background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:8px;}
+.variant-answer h4{font-size:12px;color:var(--blue-deep);font-weight:500;margin-bottom:4px;letter-spacing:.04em;}
+.variant-answer p{overflow-wrap:anywhere;}
+.variant-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.variant-tip{font-size:12px;color:var(--text-3);margin-top:14px;line-height:1.6;}
 
 /* ========== Toast ========== */
 .toast{
@@ -456,6 +476,8 @@ h1 .hl{color:var(--blue-deep);}
   .modal{padding:18px 16px;}
   .detail-actions{justify-content:stretch;}
   .detail-actions .btn{flex:1;}
+  .variant-actions{flex-direction:column;}
+  .variant-actions .btn{width:100%;}
   .review-head{padding:12px 14px;}
   .review-body{padding:8px 14px 14px;}
   .review-actions{flex-direction:column;}
@@ -676,6 +698,8 @@ h1 .hl{color:var(--blue-deep);}
     <div class="stat-numbers">
       <div class="stat-num"><div class="val" id="statTotal">0</div><div class="lbl">总题数</div></div>
       <div class="stat-num"><div class="val" id="statDue">0</div><div class="lbl">今日待复习</div></div>
+      <div class="stat-num"><div class="val" id="statMastered">0</div><div class="lbl">已掌握</div></div>
+      <div class="stat-num"><div class="val" id="statSteel">0</div><div class="lbl">出炉成钢</div></div>
     </div>
     <div class="stats-grid">
       <div>
@@ -736,6 +760,14 @@ h1 .hl{color:var(--blue-deep);}
         <label class="field-label" for="fReason">错因说明</label>
         <textarea id="fReason" placeholder="为什么会犯这个错？根因是什么？"></textarea>
       </div>
+      <div class="field">
+        <label class="field-label" for="fVariantQuestion">变式题干（可选）</label>
+        <textarea id="fVariantQuestion" placeholder="同考点换参数的变式题；填了才会出现「变式验证」入口"></textarea>
+      </div>
+      <div class="field">
+        <label class="field-label" for="fVariantAnswer">变式答案 / 解析（可选）</label>
+        <textarea id="fVariantAnswer" placeholder="变式题的正确答案与解题过程"></textarea>
+      </div>
       <div class="form-actions">
         <button type="button" class="btn btn-ghost" id="formCancelBtn">取消</button>
         <button type="submit" class="btn btn-primary" id="formSaveBtn">保存</button>
@@ -757,8 +789,30 @@ h1 .hl{color:var(--blue-deep);}
   </div>
 </div>
 
-<div class="toast" id="toast" role="status"></div>
+<!-- 变式验证弹窗 -->
+<div class="backdrop" id="variantBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="variantTitle">
+    <h3 id="variantTitle">变式验证</h3>
+    <div class="variant-meta" id="variantMeta"></div>
+    <div class="variant-stem">
+      <h4>变式题干</h4>
+      <p id="variantStemText"></p>
+    </div>
+    <div class="variant-answer" id="variantAnswerBox" hidden>
+      <h4>参考答案 / 解析</h4>
+      <p id="variantAnswerText"></p>
+    </div>
+    <p class="variant-tip" id="variantTip">先自己动笔做一遍，再看答案。做对即标记「已掌握」，做错则重置为明天复习。</p>
+    <div class="variant-actions">
+      <button type="button" class="btn btn-ghost" id="variantCloseBtn">关闭</button>
+      <button type="button" class="btn btn-primary" id="variantRevealBtn">看答案</button>
+      <button type="button" class="btn btn-ghost-danger" id="variantWrongBtn" hidden>又错了</button>
+      <button type="button" class="btn btn-primary" id="variantRightBtn" hidden>做对了</button>
+    </div>
+  </div>
+</div>
 
+<div class="toast" id="toast" role="status"></div>
 <script>
 (function () {
   'use strict';
@@ -1158,6 +1212,82 @@ h1 .hl{color:var(--blue-deep);}
     }
   ];
 
+  // 预置题的同考点变式题：按题目 id 关联，不写入错题本身，旧数据无需迁移
+  var PRESET_VARIANTS = {
+    'preset-bolt-001': {
+      question: '托架改用 6 个普通螺栓固定，受转矩 T = 800 N·m，接合面摩擦系数 f = 0.12，螺栓中心分布圆半径 r = 150 mm。求每个螺栓所需的预紧力 F0；若螺栓公称直径 d = 12 mm，再估算拧紧力矩。',
+      answer: '先统一单位：r = 150 mm = 0.15 m。由摩擦传力条件 f·F0·z·r ≥ T，得 F0 = T/(f·z·r) = 800/(0.12 × 6 × 0.15) = 800/0.108 ≈ 7407 N ≈ 7.41 kN。拧紧力矩 T ≈ 0.2·F0·d = 0.2 × 7407 × 0.012 ≈ 17.8 N·m。参数换了，但"先统一单位、再代数、最后用数量级复核"的顺序不变。'
+    },
+    'preset-bearing-002': {
+      question: '某轴改用深沟球轴承 6209 支承，转速 n = 1450 r/min，径向载荷 Fr = 5000 N、轴向载荷 Fa = 2000 N。查表得 e = 0.28，Fa/Fr > e 时 X = 0.56、Y = 1.55，基本额定动载荷 C = 31.5 kN。求当量动载荷 P 与基本额定寿命 L10h。',
+      answer: 'Fa/Fr = 2000/5000 = 0.4 > e = 0.28，取 P = X·Fr + Y·Fa = 0.56 × 5000 + 1.55 × 2000 = 2800 + 3100 = 5900 N。L10h = 10⁶/(60n)·(C/P)^ε = 10⁶/(60 × 1450) × (31500/5900)³ ≈ 11.49 × 152.1 ≈ 1.75 × 10³ h。先比较 Fa/Fr 与 e 再取 X、Y，球轴承 ε = 3 这两点都不能跳。'
+    },
+    'preset-gear-003': {
+      question: '一对直齿圆柱齿轮外啮合，轮 1 为主动轮、逆时针转动，驱动轮 2。判断轮 2 的转向，并画出啮合点处轮 2 齿面上圆周力 Ft2 与径向力 Fr2 的方向。',
+      answer: '外啮合两轮转向相反，轮 1 逆时针，则轮 2 顺时针转动。轮 2 是被驱动轮，齿面上所受圆周力 Ft2 是驱动力，方向与轮 2 在啮合点的运动方向相同；轮 1 上的 Ft1 是阻力，方向与轮 1 转向相反。径向力 Fr2 沿啮合线指向轮 2 的轮心，Fr1 指向轮 1 的轮心。Ft1 与 Ft2、Fr1 与 Fr2 互为作用力与反作用力，等值反向。判断顺序仍是：先定主动 / 从动，再逐个判方向。'
+    },
+    'preset-key-004': {
+      question: '平键连接：轴径 d = 50 mm，键宽 b = 16 mm、键高 h = 10 mm，工作长度 L = 80 mm，传递转矩 T = 600 N·m，许用挤压应力 [σp] = 120 MPa。校核该键连接强度。',
+      answer: '键传递的圆周力 F = 2T/d = 2 × 600/0.05 = 24 kN。挤压面积取接触高度 h/2 乘工作长度：σp = F/(L·h/2) = 24000/(0.08 × 0.005) = 60 MPa < 120 MPa，挤压强度足够。剪切校核：τ = F/(b·L) = 24000/(0.016 × 0.08) ≈ 18.8 MPa，一般远低于许用切应力。键连接要同时满足挤压与剪切，通常挤压起控制作用。'
+    },
+    'preset-belt-005': {
+      question: 'V 带传动：主动轮直径 d1 = 120 mm、转速 n1 = 1450 r/min，从动轮直径 d2 = 360 mm，中心距 a = 500 mm。求带速 v 与小轮包角 α1，并说明包角对打滑的影响。',
+      answer: '带速 v = πd1n1/60000 = π × 120 × 1450/60000 ≈ 9.11 m/s。小轮包角 α1 ≈ 180° − (d2 − d1)/a × 57.3° = 180° − (240/500) × 57.3° ≈ 180° − 27.5° = 152.5°。包角小于 180°，极限有效拉力 Fec = 2F0(e^{fα1} − 1)/(e^{fα1} + 1) 随 α1 减小而下降，同样 Fe = 1000P/v 下更容易打滑。措施：增大中心距、减小传动比（减小 d2 − d1）、适当提高预紧力并保持带面清洁，而不是一味绷紧。'
+    },
+    'preset-shaft-006': {
+      question: '一根传动轴把轴肩过渡圆角由 R2 减为 R0.8，表面粗糙度由 Ra1.6 恶化到 Ra6.3，运行时仍在轴肩处断裂。说明 Kσ、εσ、表面质量系数 β 如何变化，并写出正确的疲劳强度校核式。',
+      answer: '圆角半径减小使理论应力集中系数上升，有效应力集中系数 Kσ 增大；轴径未变，尺寸系数 εσ 基本不变；表面粗糙度变差使表面质量系数 β 下降，实际疲劳强度降低。变应力下应按疲劳强度校核：S = σ−1/(Kσ·σa/(εσ·β) + ψσ·σm) ≥ [S]。静强度合格不代表疲劳安全，结构上可加大过渡圆角、开卸载槽、提高表面质量。'
+    },
+    'preset-theo-007': {
+      question: '简支梁 AB，跨度 l = 3 m，A 端固定铰支座、B 端可动铰支座，距 A 端 1 m 处作用竖直向下的集中力 F = 12 kN。求 A、B 两支座的反力。',
+      answer: '固定铰 A 有 FAx、FAy 两个反力，可动铰 B 只有竖直反力 FBy。无水平外载，ΣFx = 0 得 FAx = 0。对 A 取矩：ΣMA = 0，FBy × 3 = 12 × 1，得 FBy = 4 kN。由 ΣFy = 0，FAy = 12 − 4 = 8 kN。校核：对 B 取矩 12 × 2 = 24 = 8 × 3，平衡成立。'
+    },
+    'preset-theo-008': {
+      question: '刚体上 A 点作用力 F = 40 N，O 为矩心，O 到力 F 作用线的垂直距离 d = 0.3 m，|OA| = 0.8 m。该力使刚体绕 O 点逆时针转动，求力对 O 点的力矩。',
+      answer: '力臂取矩心到力作用线的垂直距离 d = 0.3 m，不是 |OA| = 0.8 m。M = F·d = 40 × 0.3 = 12 N·m，逆时针为正，故 M = +12 N·m。若误用 0.8 m 会得 32 N·m，大了约 1.7 倍。转向按"力使刚体绕 O 转动的方向"判断，先判转向再定正负。'
+    },
+    'preset-theo-009': {
+      question: '均质圆盘质量 m = 8 kg、半径 r = 0.25 m，绕通过盘心且垂直于盘面的固定轴以 ω = 20 rad/s 转动。求它对转轴的动量矩；若施加绕该轴的力矩 M = 2 N·m，求角加速度。',
+      answer: '均质圆盘对中心轴的转动惯量 J = mr²/2 = 8 × 0.0625/2 = 0.25 kg·m²。动量矩 H = Jω = 0.25 × 20 = 5 kg·m²/s。由转动定律 M = Jα 得 α = M/J = 2/0.25 = 8 rad/s²。均质圆盘的 1/2 系数不能丢，质点动量矩 mvr 不能直接套到刚体上。'
+    },
+    'preset-theo-010': {
+      question: '杆系在主动力 F 与刚度 k、伸长 δ 的弹簧共同作用下平衡，各杆长已知、忽略摩擦。用虚位移原理建立 F 与弹簧力 Fs 的关系，并说明为什么铰链反力不出现在方程里。',
+      answer: '给系统一个约束允许的虚位移 δθ，把各受力点的虚位移都用 δθ 表示。虚功方程 δW = F·δxF − Fs·δxs = 0，其中弹簧力按主动力计入，Fs = kδ。令 δθ 的系数为零即得 F 与 Fs 的平衡关系。铰链等理想约束的反力在约束允许的虚位移上不做功（其虚功之和为零），因此不出现在方程中；虚位移是假想的、与时间无关的无限小位移，不能当成真实位移，也不要额外加惯性力。'
+    },
+    'preset-theo-011': {
+      question: '曲柄滑块机构中曲柄 OA = r = 100 mm，以 ω1 = 6 rad/s 匀速转动，滑块 B 沿水平导轨运动。当曲柄与导轨方向垂直时，求滑块 B 的速度大小和方向。',
+      answer: 'A 点速度 vA = ω1·r = 6 × 0.1 = 0.6 m/s，此时曲柄与导轨垂直，vA 方向沿导轨。A、B 两点速度方向都沿导轨（相互平行），连杆 AB 的速度瞬心在无穷远处，连杆作瞬时平动，ω2 = 0，因此 vB = vA = 0.6 m/s，方向沿导轨，与 vA 同向。解题路径仍是：先定两点速度方向，再由瞬心换算。'
+    },
+    'preset-theo-012': {
+      question: '物块静置于倾角 α = 20° 的斜面，接触面静摩擦系数 f = 0.45。判断物块是否下滑，写出自锁条件；若倾角增大到 30° 又当如何？',
+      answer: '摩擦角 φf = arctan f = arctan 0.45 ≈ 24.2°。α = 20° < φf，重力沿斜面分量 mg·sinα 小于最大静摩擦力 mg·cosα·tanφf，物块保持静止，即自锁。自锁条件为 α ≤ φf，等价于 tanα ≤ f。当 α = 30° 时 tan30° ≈ 0.577 > 0.45，最大静摩擦力不足以平衡下滑分量，物块开始下滑。判断要回到摩擦角的几何含义，不能只比 tanα 与 f。'
+    },
+    'preset-mech-013': {
+      question: '矩形截面简支梁 b = 150 mm、h = 300 mm、跨度 l = 3 m，跨中作用集中力 F = 30 kN。求跨中截面最大弯曲正应力。',
+      answer: '跨中最大弯矩 M = Fl/4 = 30 × 10³ × 3/4 = 22.5 kN·m。抗弯截面系数 W = bh²/6 = 0.15 × 0.3²/6 = 2.25 × 10⁻³ m³。σmax = M/W = 22.5 × 10³/(2.25 × 10⁻³) = 10 MPa。I 与 W 的关系是 W = I/(h/2) = bh²/6，别在算完 I 后再多乘一个 h。'
+    },
+    'preset-mech-014': {
+      question: '实心圆轴直径 d = 80 mm，传递扭矩 T = 2.5 kN·m。求轴表面的最大扭转切应力；若改为空心轴，公式应如何修改？',
+      answer: '抗扭截面系数 Wt = πd³/16 = π × 0.08³/16 ≈ 1.005 × 10⁻⁴ m³。τmax = T/Wt = 2500/(1.005 × 10⁻⁴) ≈ 24.9 MPa。切应力沿半径线性分布，轴表面最大、轴心为零。空心轴取 Wt = πD³(1 − α⁴)/16，其中 α = d/D。Wt 是截面系数，量纲为长度的三次方，不能与截面积混用。'
+    },
+    'preset-mech-015': {
+      question: '两端铰支的矩形截面压杆，b = 50 mm、h = 80 mm，杆长 l = 2 m，E = 200 GPa。按欧拉公式求临界力，并用 λp = 100 检查公式是否适用。',
+      answer: '压杆绕弱轴失稳，取 Imin = hb³/12 = 0.08 × 0.05³/12 ≈ 8.33 × 10⁻⁷ m⁴。两端铰支 μ = 1，Fcr = π²EI/(μl)² = π² × 200 × 10⁹ × 8.33 × 10⁻⁷/2² ≈ 411 kN。截面积 A = 0.05 × 0.08 = 4 × 10⁻³ m²，i = √(I/A) ≈ 0.0144 m，柔度 λ = μl/i = 2/0.0144 ≈ 139 > λp = 100，满足欧拉公式适用条件。惯性矩要取弱轴方向，长度统一用 m。'
+    },
+    'preset-mech-016': {
+      question: '已知某点应力状态 σx = 100 MPa、σy = 40 MPa、τx = 30 MPa。求主应力及主平面方向。',
+      answer: 'σ1,3 = (σx + σy)/2 ± √[((σx − σy)/2)² + τx²] = 70 ± √(30² + 30²) = 70 ± 42.4，得 σ1 ≈ 112.4 MPa、σ3 ≈ 27.6 MPa、σ2 = 0（平面应力状态）。主方向 tan2α0 = 2τx/(σx − σy) = 60/60 = 1，2α0 = 45°，α0 = 22.5°。切应力会转动主平面，不能直接把 σx、σy 当成主应力。'
+    },
+    'preset-mech-017': {
+      question: '悬臂圆轴伸出长度 l = 0.8 m，端部作用横向力 F = 2.5 kN，同时传递扭矩 T = 1.5 kN·m，材料许用应力 [σ] = 80 MPa。按第三强度理论求所需的轴径 d。',
+      answer: '危险截面在固定端，弯矩 M = Fl = 2.5 × 0.8 = 2 kN·m。第三强度理论 σr3 = √(M² + T²)/W ≤ [σ]，W = πd³/32，√(M² + T²) = √(2² + 1.5²) = 2.5 kN·m。由 d³ ≥ 32 × 2500/(π × 80 × 10⁶) = 3.18 × 10⁻⁴ m³ 得 d ≥ 0.0683 m，取标准直径 d = 70 mm。组合变形必须先合成再比较。'
+    },
+    'preset-mech-018': {
+      question: '简支梁跨度 l = 6 m，跨中作用集中力 F = 10 kN，同时全梁受均布载荷 q = 4 kN/m，EI = 1.2 × 10⁴ kN·m²。用叠加法求跨中挠度。',
+      answer: '线弹性、小变形下可叠加：w = Fl³/(48EI) + 5ql⁴/(384EI)。第一项 10 × 6³/(48 × 1.2 × 10⁴) = 2160/(5.76 × 10⁵) ≈ 3.75 × 10⁻³ m；第二项 5 × 4 × 6⁴/(384 × 1.2 × 10⁴) = 25920/(4.608 × 10⁶) ≈ 5.625 × 10⁻³ m。两者均向下取同号，w ≈ 9.4 mm。挠度远小于跨度 6 m，小变形前提成立。'
+    }
+  };
+
   function uid() {
     return (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
@@ -1175,6 +1305,29 @@ h1 .hl{color:var(--blue-deep);}
     var seeded = PRESETS.slice();
     localStorage.setItem(STORE_KEY, JSON.stringify(seeded));
     return seeded;
+  }
+
+  function findItem(id) {
+    var found = null;
+    state.items.forEach(function (x) { if (x.id === id) found = x; });
+    return found;
+  }
+
+  // 变式题：自建题优先用填写内容，预置题回落到内嵌变式表；都没有则返回 null
+  function getVariant(item) {
+    if (!item) return null;
+    var q = String(item.variantQuestion || '').trim();
+    if (q) {
+      return { question: q, answer: String(item.variantAnswer || '').trim() };
+    }
+    var preset = PRESET_VARIANTS[item.id];
+    if (preset && preset.question) return preset;
+    return null;
+  }
+
+  function streakOf(item) {
+    var n = Number(item && item.streak);
+    return isFinite(n) && n > 0 ? Math.floor(n) : 0;
   }
 
   function formulaById(id) {
@@ -1273,6 +1426,8 @@ h1 .hl{color:var(--blue-deep);}
   var statsSection = $('#statsSection');
   var statTotal = $('#statTotal');
   var statDue = $('#statDue');
+  var statMastered = $('#statMastered');
+  var statSteel = $('#statSteel');
   var subjectBars = $('#subjectBars');
   var failureBars = $('#failureBars');
 
@@ -1316,8 +1471,21 @@ h1 .hl{color:var(--blue-deep);}
     question: $('#fQuestion'),
     myError: $('#fMyError'),
     correct: $('#fCorrect'),
-    reason: $('#fReason')
+    reason: $('#fReason'),
+    variantQuestion: $('#fVariantQuestion'),
+    variantAnswer: $('#fVariantAnswer')
   };
+
+  var variantBackdrop = $('#variantBackdrop');
+  var variantMeta = $('#variantMeta');
+  var variantStemText = $('#variantStemText');
+  var variantAnswerBox = $('#variantAnswerBox');
+  var variantAnswerText = $('#variantAnswerText');
+  var variantTip = $('#variantTip');
+  var variantRevealBtn = $('#variantRevealBtn');
+  var variantRightBtn = $('#variantRightBtn');
+  var variantWrongBtn = $('#variantWrongBtn');
+  var variantCloseBtn = $('#variantCloseBtn');
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -1511,6 +1679,8 @@ h1 .hl{color:var(--blue-deep);}
         '<span class="subject-chip">' + esc(item.subject) + '</span>' +
         (item.chapter ? '<span class="chapter">§ ' + esc(item.chapter) + '</span>' : '') +
         '<span class="tag ' + t.cls + '" title="' + t.name + '：' + t.desc + '">' + t.name + '</span>' +
+        (item.mastered ? '<span class="badge badge-mastered">已掌握</span>' : '') +
+        (streakOf(item) >= 3 ? '<span class="badge badge-steel">出炉成钢</span>' : '') +
         '<span class="' + infoClass + '">' + infoContent + '</span>' +
       '</div>' +
       '<p class="question">' + esc(item.question) + '</p>' +
@@ -1521,6 +1691,9 @@ h1 .hl{color:var(--blue-deep);}
         '<p class="meta">创建于 ' + esc(String(item.createdAt || '').slice(0, 10)) +
           ' · 失效类型：' + t.name + (t.desc ? '（' + t.desc + '）' : '') + '</p>' +
         '<div class="detail-actions">' +
+          (getVariant(item)
+            ? '<button type="button" class="btn btn-ghost btn-sm" data-act="variant" data-id="' + esc(item.id) + '">变式验证</button>'
+            : '') +
           '<button type="button" class="btn btn-ghost btn-sm" data-act="edit" data-id="' + esc(item.id) + '">编辑</button>' +
           '<button type="button" class="btn btn-ghost-danger btn-sm" data-act="delete" data-id="' + esc(item.id) + '">删除</button>' +
         '</div>' +
@@ -1593,6 +1766,9 @@ h1 .hl{color:var(--blue-deep);}
             '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(item.correct) || '—') + '</p></div>' +
             '<div class="detail-block"><h4>错因说明</h4><p>' + (esc(item.reason) || '—') + '</p></div>' +
             '<div class="review-actions">' +
+              (getVariant(item)
+                ? '<button type="button" class="btn btn-ghost" data-act="variant" data-id="' + esc(item.id) + '">变式验证</button>'
+                : '') +
               '<button type="button" class="btn btn-ghost" data-act="review-wrong" data-id="' + esc(item.id) + '">又错了</button>' +
               '<button type="button" class="btn btn-primary" data-act="review-right" data-id="' + esc(item.id) + '">做对了</button>' +
             '</div>' +
@@ -1631,8 +1807,15 @@ h1 .hl{color:var(--blue-deep);}
   function renderStats() {
     var items = state.items;
     var due = getDueItems();
+    var masteredCount = 0, steelCount = 0;
+    items.forEach(function (it) {
+      if (it.mastered) masteredCount++;
+      if (streakOf(it) >= 3) steelCount++;
+    });
     statTotal.textContent = items.length;
     statDue.textContent = due.length;
+    statMastered.textContent = masteredCount;
+    statSteel.textContent = steelCount;
 
     // 科目统计
     var subjCount = {};
@@ -1686,6 +1869,7 @@ h1 .hl{color:var(--blue-deep);}
     if (btn) {
       var id = btn.dataset.id;
       if (btn.dataset.act === 'edit') openForm(id);
+      else if (btn.dataset.act === 'variant') openVariant(id);
       else requestDelete(id);
       return;
     }
@@ -1728,6 +1912,8 @@ h1 .hl{color:var(--blue-deep);}
       handleReviewAction(id, true);
     } else if (btn.dataset.act === 'review-wrong') {
       handleReviewAction(id, false);
+    } else if (btn.dataset.act === 'variant') {
+      openVariant(id);
     }
   });
 
@@ -1736,21 +1922,103 @@ h1 .hl{color:var(--blue-deep);}
     state.items.forEach(function (x) { if (x.id === id) it = x; });
     if (!it) return;
     if (passed) {
-      // 做对了：stage+1（上限 5），按新 stage 从今天算下次复习
+      // 做对了：stage+1（上限 5），按新 stage 从今天算下次复习；连续做对次数 +1
       var newStage = Math.min((it.stage || 0) + 1, INTERVALS.length - 1);
       it.stage = newStage;
       it.nextReview = nextReviewForStage(newStage);
-      toast('stage +1 → 第' + newStage + '阶段');
+      it.streak = streakOf(it) + 1;
+      toast(it.streak >= 3
+        ? '连续做对 ' + it.streak + ' 次 · 出炉成钢'
+        : 'stage +1 → 第' + newStage + '阶段 · 连续做对 ' + it.streak + ' 次');
     } else {
-      // 又错了：stage 归零，下次明天
+      // 又错了：stage 归零，下次明天；连续做对清零，已掌握取消
       it.stage = 0;
       it.nextReview = initNextReview();
+      it.streak = 0;
+      it.mastered = false;
       toast('stage 归零，明天再来');
     }
     delete reviewOpenMap[id];
     saveItems();
     render();
   }
+
+  /* ========== 变式验证 ========== */
+
+  var variantTargetId = null;
+  var variantRevealed = false;
+
+  function openVariant(id) {
+    var it = findItem(id);
+    var variant = getVariant(it);
+    if (!variant) { toast('这道题还没有变式题'); return; }
+    var t = FAILURE_TYPES[it.failureType] || { name: it.failureType || '未分类', cls: 'tag-wear' };
+    variantTargetId = id;
+    variantRevealed = false;
+    variantMeta.innerHTML =
+      '<span class="subject-chip">' + esc(it.subject) + '</span>' +
+      (it.chapter ? '<span class="chapter">§ ' + esc(it.chapter) + '</span>' : '') +
+      '<span class="tag ' + t.cls + '">' + t.name + '</span>' +
+      '<span>同考点 · 换参数</span>';
+    variantStemText.textContent = variant.question;
+    variantAnswerText.textContent = variant.answer || '（这道变式题没有填写解析）';
+    variantAnswerBox.hidden = true;
+    variantTip.hidden = false;
+    variantRevealBtn.hidden = false;
+    variantRightBtn.hidden = true;
+    variantWrongBtn.hidden = true;
+    variantBackdrop.hidden = false;
+    variantRevealBtn.focus();
+  }
+
+  function closeVariant() {
+    variantBackdrop.hidden = true;
+    variantTargetId = null;
+    variantRevealed = false;
+  }
+
+  function revealVariantAnswer() {
+    variantRevealed = true;
+    variantAnswerBox.hidden = false;
+    variantTip.hidden = true;
+    variantRevealBtn.hidden = true;
+    variantRightBtn.hidden = false;
+    variantWrongBtn.hidden = false;
+  }
+
+  function resolveVariant(passed) {
+    if (!variantTargetId) return;
+    var it = findItem(variantTargetId);
+    if (!it) { closeVariant(); return; }
+    if (passed) {
+      // 变式做对：标记已掌握，连续做对 +1
+      it.mastered = true;
+      it.streak = streakOf(it) + 1;
+      toast(it.streak >= 3
+        ? '已掌握 · 连续做对 ' + it.streak + ' 次，出炉成钢'
+        : '已掌握 · 连续做对 ' + it.streak + ' 次');
+    } else {
+      // 变式做错：按间隔复习规则重置为明天，连续做对清零，取消已掌握
+      it.stage = 0;
+      it.nextReview = initNextReview();
+      it.streak = 0;
+      it.mastered = false;
+      toast('变式又错了，重置为明天复习');
+    }
+    delete reviewOpenMap[it.id];
+    delete sprintOpenMap[it.id];
+    saveItems();
+    closeVariant();
+    render();
+  }
+
+  variantRevealBtn.addEventListener('click', revealVariantAnswer);
+  variantRightBtn.addEventListener('click', function () { resolveVariant(true); });
+  variantWrongBtn.addEventListener('click', function () { resolveVariant(false); });
+  variantCloseBtn.addEventListener('click', closeVariant);
+  variantBackdrop.addEventListener('click', function (e) {
+    if (e.target === variantBackdrop) closeVariant();
+  });
 
   /* ========== 考前冲刺 ========== */
 
@@ -1802,6 +2070,7 @@ h1 .hl{color:var(--blue-deep);}
   function getUnmasteredMistakes() {
     return state.items.filter(function (it) {
       if (it.status !== 'active') return false;
+      if (it.mastered) return false;   // 变式验证做对→已掌握，不再列入高危
       return (it.stage || 0) < 5;
     });
   }
@@ -1949,6 +2218,9 @@ h1 .hl{color:var(--blue-deep);}
             '<div class="detail-block"><h4>我的错误</h4><p>' + (esc(it.myError) || '—') + '</p></div>' +
             '<div class="detail-block"><h4>正确解法</h4><p>' + (esc(it.correct) || '—') + '</p></div>' +
             '<div class="review-actions">' +
+              (getVariant(it)
+                ? '<button type="button" class="btn btn-ghost" data-act="variant" data-id="' + esc(it.id) + '">变式验证</button>'
+                : '') +
               '<button type="button" class="btn btn-ghost" data-act="review-wrong" data-id="' + esc(it.id) + '">又错了</button>' +
               '<button type="button" class="btn btn-primary" data-act="review-right" data-id="' + esc(it.id) + '">做对了</button>' +
             '</div>' +
@@ -2108,6 +2380,8 @@ h1 .hl{color:var(--blue-deep);}
     if (btn.dataset.act === 'show-sprint') {
       sprintOpenMap[id] = true;
       renderSprint();
+    } else if (btn.dataset.act === 'variant') {
+      openVariant(id);
     } else if (btn.dataset.act === 'review-right' || btn.dataset.act === 'review-wrong') {
       delete sprintOpenMap[id];
       handleReviewAction(id, btn.dataset.act === 'review-right');
@@ -2196,6 +2470,9 @@ h1 .hl{color:var(--blue-deep);}
       f.myError.value = it.myError || '';
       f.correct.value = it.correct || '';
       f.reason.value = it.reason || '';
+      var variant = getVariant(it);
+      f.variantQuestion.value = variant ? variant.question : '';
+      f.variantAnswer.value = variant ? (variant.answer || '') : '';
       formEl.querySelectorAll('input[name="failureType"]').forEach(function (r) {
         r.checked = r.value === it.failureType;
       });
@@ -2234,6 +2511,8 @@ h1 .hl{color:var(--blue-deep);}
       myError: f.myError.value.trim(),
       correct: f.correct.value.trim(),
       reason: f.reason.value.trim(),
+      variantQuestion: f.variantQuestion.value.trim(),
+      variantAnswer: f.variantAnswer.value.trim(),
       failureType: checked.value
     };
     if (state.editingId) {
@@ -2251,9 +2530,13 @@ h1 .hl{color:var(--blue-deep);}
         correct: data.correct,
         failureType: data.failureType,
         reason: data.reason,
+        variantQuestion: data.variantQuestion,
+        variantAnswer: data.variantAnswer,
         createdAt: new Date().toISOString(),
         stage: 0,
         nextReview: initNextReview(),
+        streak: 0,
+        mastered: false,
         status: 'active'
       });
       state.expandedId = null;
@@ -2302,6 +2585,7 @@ h1 .hl{color:var(--blue-deep);}
     if (e.key === 'Escape') {
       if (!formBackdrop.hidden) closeForm();
       if (!delBackdrop.hidden) closeDelete();
+      if (!variantBackdrop.hidden) closeVariant();
     }
   });
 
